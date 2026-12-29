@@ -77,7 +77,7 @@
       return this;
     }
     /** On a phone only one window is open: tells the others that this one opened. */
-    opened() { if (root.innerWidth <= 600) F.emit('window', this); }
+    opened() { if (F.phone.is()) F.emit('window', this); }
     /** Calls `close` when another window opens on a phone. */
     onOtherWindow(close) { F.on('window', (panel) => { if (panel !== this) close(); }); }
     visible() { return !!(this.element && (this.element.offsetParent || this.element.getClientRects().length)); }

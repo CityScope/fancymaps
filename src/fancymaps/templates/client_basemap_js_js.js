@@ -5,6 +5,8 @@
     let __bmCurrentSourceIds = [];
     let __bmCurrentLayerIds = [];
     let __bmCurrentType = null;
+    let __bmWanted = null, __bmMapReady = false;
+    map.on('load', function() { __bmMapReady = true; });
 
     function __bmOpacityPropsForType(type) {
       if (type === 'fill') return ['fill-opacity'];
@@ -103,7 +105,9 @@
     function __applyBasemap(key) {
       const bm = __basemapStyles[key];
       if (!bm) return;
+      __bmWanted = key;
       const doApply = function() {
+        if (__bmWanted !== key) return;
         __bmRemoveCurrent();
         if (bm.type === 'vector-style') {
           if (__bmVectorCache[bm.url]) {
@@ -111,6 +115,8 @@
           } else {
             fetch(bm.url).then(function(r) { return r.json(); }).then(function(styleJson) {
               __bmVectorCache[bm.url] = styleJson;
+              if (__bmWanted !== key) return;      // another one was asked for meanwhile
+              __bmRemoveCurrent();
               __bmApplyVectorStyle(bm, styleJson);
             }).catch(function(err) { console.error('basemap: failed to load vector style', bm.url, err); });
           }
@@ -118,7 +124,7 @@
           __bmApplyRaster(bm);
         }
       };
-      if (map.isStyleLoaded()) doApply(); else map.on('load', doApply);
+      if (__bmMapReady || map.isStyleLoaded()) doApply(); else map.once('load', doApply);
     }
 
     __applyBasemap(__PY_2__);

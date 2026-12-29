@@ -30,7 +30,7 @@
       const hit = e.target.closest('[data-item]');
       if (hit && onItem) onItem(spec.items[+hit.dataset.item]);
     });
-    if (window.matchMedia('(max-width: 700px)').matches || !map || !window.maplibregl) {
+    if (F.phone.is() || !map || !window.maplibregl) {
       node.className = 'fm-sheet';
       const shut = F.util.el('button', { type: 'button', title: F.t('popup.close') }, '×');
       shut.style.cssText = 'position:absolute;top:4px;right:8px;border:0;background:none;font-size:22px;cursor:pointer';

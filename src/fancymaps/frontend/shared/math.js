@@ -31,13 +31,6 @@ function __weightedMedian(values, weights) {
 //__PART 1
 function __fmt(n) { return n.toLocaleString(undefined, {maximumFractionDigits: 0}); }
 //__PART 2
-function __niceTicks(min, max, n) {
-  if (max <= min) return [min];
-  var ticks = [];
-  for (var i = 0; i <= n; i++) ticks.push(min + (max - min) * i / n);
-  return ticks;
-}
-
 function __arrMin(arr) {
   // NOT `Math.min.apply(null, arr)` -- that throws "Maximum call stack size
   // exceeded" once `arr` has more than a few tens of thousands of elements

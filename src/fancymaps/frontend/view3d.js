@@ -34,17 +34,11 @@
     map.easeTo({ pitch: on ? cfg.pitch || 60 : 0, bearing: on ? map.getBearing() : 0, duration: 600 });
     F.emit('view3d', on);
   };
-  /** Adds the button at the top left of the map. */
+  /** Adds the button to the control bar. */
   V.mount = (map, cfg) => {
-    const host = map.getContainer();
-    if (host.querySelector('[data-role="view3d"]')) return;
-    const button = F.util.el('button', { type: 'button', 'data-role': 'view3d', title: F.t('view3d.button'), class: 'fm-btn' }, F.t('view3d.button'));
-    button.style.cssText = 'top:10px;left:10px;font:600 13px sans-serif';
-    button.addEventListener('click', () => {
+    const button = F.bar.add({ role: 'view3d', title: F.t('view3d.button'), text: F.t('view3d.button'), click: () => {
       V.set(map, cfg, !V.on);
-      button.style.background = V.on ? '#3a6ea8' : '#fff';
-      button.style.color = V.on ? '#fff' : '#222';
-    });
-    host.appendChild(button);
+      button.classList.toggle('on', V.on);
+    } });
   };
 })(typeof window !== 'undefined' ? window : globalThis);

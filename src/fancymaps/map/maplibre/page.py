@@ -5,6 +5,7 @@ import json
 from typing import Any, Dict, List
 
 from ...basemap.maplibre import MAPLIBRE_CDN, MAPLIBRE_CSS_CDN, PMTILES_CDN, _TOPLEFT_CONTROLS_JS, _custom_select_js
+from ...panels.shared import page_script
 from ...templates import tile_source_js
 
 # JS: the layers of `ids` that can hold a feature at a point right now -- visible, inside their zoom range and (chunked sources) whose bounds
@@ -242,6 +243,7 @@ def page_html(
     {basemap_bootstrap_js}
     {interaction_js}
   </script>
+  <script>{page_script()}</script>
 </body>
 </html>
 """

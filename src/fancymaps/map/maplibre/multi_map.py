@@ -15,6 +15,7 @@ from ...basemap.maplibre import (
     _TOPLEFT_CONTROLS_JS,
     _custom_select_js,
 )
+from ...panels.shared import page_script
 from ...templates import _js_file, _js_template
 from .hierarchy_map import LIVE_LAYERS_JS
 from .multi_controls import basemap_controls, style_controls, switcher_html
@@ -136,6 +137,7 @@ def save_multi_maplibre(
     extra_js = "\n".join(script for _, script in parts)
 
     html = _js_template("save_multi_maplibre_html.html", [title, MAPLIBRE_CSS_CDN, MAPLIBRE_CDN, PMTILES_CDN, _custom_select_js(), named_radio_html, special_level_select_html, style_controls_html, '<hr>' + overlay_checkbox_html if overlay_checkbox_html else '', basemap_controls_html, extra_html, json.dumps(style_obj), json.dumps(center), initial_zoom, overview_exit_zoom, _TOPLEFT_CONTROLS_JS, switcher_js, basemap_controls_js, style_controls_js, interaction_js, extra_js])
+    html = html.replace("/*__PAGE__*/", page_script())
     html = html.replace("/*__LAYER_PANEL__*/", _js_file("layer_panel_js.js"))   # the legend arrows and the page buttons (one source: also injected into pages built earlier)
     out.write_text(with_popup_script(html), encoding="utf-8")
     return str(out)

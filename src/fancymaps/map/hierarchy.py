@@ -12,7 +12,7 @@ from ..style.colors import ColorSpec  # noqa: F401
 from ..tiles.levels import write_level_tiles
 from ..tiles.resolution import assign_resolutions, validate_resolutions, fill_around_manual
 from .layer_options import MAX_NATIVE_TILE_ZOOM, MapLayer  # noqa: F401
-from .leaflet import build_folium_map
+from .leaflet import build_folium_map, add_layer_control
 
 if TYPE_CHECKING:
     from geohierarchy.core import GeoHierarchy
@@ -280,9 +280,7 @@ class HierarchyMap:
             The path saved to.
         """
         m = self._build_folium_map()
-        import folium
-
-        folium.LayerControl(collapsed=False).add_to(m)
+        add_layer_control(m)
         add_to_folium(m, self._layers.values())
         m.save(path)
         return path

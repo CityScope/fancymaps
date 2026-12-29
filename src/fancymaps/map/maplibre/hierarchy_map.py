@@ -86,6 +86,7 @@ class MapLibreHierarchyMap:
                     max_z + 1, 24
                 ),  # MapLibre style maxzoom must be <=24, and is exclusive vs. Folium's inclusive
                 "paint": paint,
+                **({"filter": layer.feature_filter} if layer.feature_filter else {}),
             })
         return sources, layers
 
@@ -166,7 +167,7 @@ class MapLibreHierarchyMap:
             json.dumps(all_layers[0]["id"]) if all_layers else "null"
         )
         basemap_bootstrap_js = _client_basemap_js(
-            {"__initial": bm},
+            {"__initial": bm, "openfreemap_dark": BASEMAP_STYLES["openfreemap_dark"]},
             "__initial",
             basemap_before_id_json,
             with_controls=False,

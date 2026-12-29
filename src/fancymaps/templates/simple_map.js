@@ -3,24 +3,32 @@
   'use strict';
   const F = window.FancyMaps = window.FancyMaps || {};
   const cfg = window.__fancymap;
-  const map = new maplibregl.Map({ container: 'map', style: cfg.style, center: cfg.center, zoom: cfg.zoom, pitch: cfg.pitch || 0 });
-  map.addControl(new maplibregl.NavigationControl(), 'bottom-left');
+  const map = new maplibregl.Map({ container: 'map', style: cfg.style, center: cfg.center, zoom: cfg.zoom, pitch: cfg.pitch || 0,
+    attributionControl: F.phone.is() ? { compact: true } : undefined });
+  map.addControl(new maplibregl.NavigationControl(), 'top-left');
+  F.bar.style();
   if (cfg.bounds) map.fitBounds(cfg.bounds, { padding: 30, duration: 0 });
   window.__map = map;
   F.basemap = F.basemap || {};
   F.basemap.set = (m, key) => {
-    const url = cfg.basemaps[key];
+    const url = cfg.basemaps[key] || key;
     if (!url) return;
     m.setStyle(url, { transformStyle: (old, next) => {
-      const mine = old.layers.filter((l) => l.id.startsWith('fm:'));
-      const sources = Object.fromEntries(Object.entries(old.sources).filter(([k]) => k.startsWith('fm:')));
-      return { ...next, sources: { ...next.sources, ...sources }, layers: [...next.layers, ...mine] };
+      const mine = old.layers.filter((l) => l.id.startsWith('fm:') || l.source === 'fm-terrain');
+      const sources = Object.fromEntries(Object.entries(old.sources).filter(([k]) => k.startsWith('fm')));
+      return { ...next, terrain: old.terrain, sources: { ...next.sources, ...sources }, layers: [...next.layers, ...mine] };
     } });
   };
+  let light = cfg.style;
+  F.on('basemap', (key) => { if (key !== 'dark') light = key; });
+  F.dark.watch((on) => {
+    const put = () => F.basemap.set(map, on ? 'dark' : light);
+    if (map.isStyleLoaded()) put(); else map.once('load', put);
+  });
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const card = (layer, p) => '<b>' + esc(layer.id) + '</b><table>' + layer.popup.map((k) => {
     const v = p[k];
-    const text = v == null ? '–' : typeof v === 'number' ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : v;
+    const text = v == null ? '–' : typeof v === 'number' ? __short(v) : v;
     return '<tr><td>' + esc(k.replace(/_/g, ' ')) + '</td><td><b>' + esc(text) + '</b></td></tr>';
   }).join('') + '</table>';
   map.once('style.load', () => {

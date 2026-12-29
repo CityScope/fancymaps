@@ -189,9 +189,7 @@ _TOPLEFT_CONTROLS_JS = r"""
     (function() {
       var st = document.createElement('style');
       st.textContent =
-        '.maplibregl-ctrl-top-left{display:flex;flex-direction:row;align-items:flex-start;margin-left:var(--tl-left,0px);z-index:10003}' +
-        '.maplibregl-ctrl-top-left .maplibregl-ctrl-group{display:flex;flex-direction:row}' +
-        '.maplibregl-ctrl-top-left .maplibregl-ctrl-group button+button{border-top:0;border-left:1px solid #ddd}' +
+        '.maplibregl-ctrl-top-left{margin-left:var(--tl-left,0px);z-index:10003}' +
         '#lang-switch{position:fixed!important;top:10px!important;right:auto!important;left:calc(var(--tl-left,0px) + 106px)!important;opacity:.9!important;' +
         'background:rgba(255,255,255,.92);border-radius:4px;padding:6px 7px;box-shadow:0 0 0 2px rgba(0,0,0,.1)}';
       document.head.appendChild(st);

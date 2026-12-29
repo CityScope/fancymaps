@@ -47,6 +47,7 @@ class MapLayer:
         resolution: Explicit ``(min_zoom, max_zoom)`` override for this level, bypassing auto-assignment.
         buffer_frac: Tile buffer as a fraction of tile width, forwarded to :func:`~fancymaps.tiles.levels.write_level_tiles` (default 2%); circle layers need more so circles are not cut at tile edges.
         layer_type: Key of :mod:`fancymaps.layers`, default ``polygon``; read by the MapLibre renderer.
+        feature_filter: MapLibre filter expression of the features drawn, e.g. ``["has", "population"]``; None: all.
         native_zoom_range: Zooms actually tiled, when fewer than shown (tiles are reused beyond); only for layers that look alike at all zooms.
     """
 
@@ -60,6 +61,7 @@ class MapLayer:
     buffer_frac: Optional[float] = None
     native_zoom_range: Optional[Any] = None
     layer_type: Optional[str] = None
+    feature_filter: Optional[List[Any]] = None
     maplibre_paint: Optional[Dict[str, Any]] = None
     """Raw MapLibre GL `paint` dict, used verbatim by
     :class:`fancymaps.map.maplibre.MapLibreHierarchyMap` in place

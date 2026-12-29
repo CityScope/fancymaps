@@ -54,8 +54,9 @@
         '<div class="fm-controls-box" data-role="box" style="display:none">' + this.sections().join('<div class="fm-divider"></div>') + '</div>';
     }
     bind() {
+      const box = this.$('box');
+      F.phone.sheet(box, () => { box.style.display = 'none'; });
       this.$('button').addEventListener('click', () => {
-        const box = this.$('box');
         box.style.display = box.style.display === 'none' ? 'block' : 'none';
         if (box.style.display === 'block') this.opened();
       });
@@ -65,10 +66,10 @@
         const node = this.$(role);
         if (node) node.addEventListener('input', () => { this.state[role] = node.value / 100; this.apply(); });
       }
-      for (const box of this.element.querySelectorAll('[data-overlay]')) {
-        box.addEventListener('change', () => {
-          const overlay = this.options.overlays.find((o) => o.key === box.dataset.overlay);
-          overlay.on = box.checked;
+      for (const check of this.element.querySelectorAll('[data-overlay]')) {
+        check.addEventListener('change', () => {
+          const overlay = this.options.overlays.find((o) => o.key === check.dataset.overlay);
+          overlay.on = check.checked;
           this.apply();
         });
       }
@@ -114,6 +115,12 @@
     }
     subscribe() {
       F.on('params', () => this.apply());
+      let light = this.state.basemap;
+      F.on('basemap', (key) => { if (key !== 'dark') light = key; });
+      F.dark.watch((on) => {
+        this.state.basemap = on ? 'dark' : light;
+        if (this.$('basemap')) this.$('basemap').value = this.state.basemap;
+      });
       this.onOtherWindow(() => { this.$('box').style.display = 'none'; });
     }
     mount(host) {

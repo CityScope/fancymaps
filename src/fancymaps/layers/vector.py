@@ -148,13 +148,16 @@ class Hexagons(Layer):
     """H3 cells (from geometry or the cell column)."""
 
 
+FAR_SIZE = 0.35      # of a circle at zoom 10
+
+
 class Circles(Layer):
     """A circle at each centroid, area proportional to ``size``.
 
     Args:
         data: As in :class:`Layer`.
         size: Numeric column.
-        radius: ``(smallest, largest)`` pixels.
+        radius: ``(smallest, largest)`` pixels from zoom 14 on; smaller below, ``FAR_SIZE`` of it at zoom 10.
         **kwargs: As in :class:`Layer`.
     """
 
@@ -179,7 +182,7 @@ class Circles(Layer):
 
     def paint(self) -> Dict[str, Any]:
         """Circle paint."""
-        return {"circle-color": ["get", "_color"], "circle-radius": ["get", "_radius"], "circle-opacity": self.opacity}
+        return {"circle-color": ["get", "_color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, ["*", FAR_SIZE, ["get", "_radius"]], 14, ["get", "_radius"]], "circle-opacity": self.opacity}
 
 
 class Points(Layer):

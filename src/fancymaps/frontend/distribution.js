@@ -55,11 +55,11 @@
       return fixed || F.math.edges(F.sample.column(by), F.sample.weight(), this.options.bins || 11, rows);
     }
     binLabels(edges, fixed) {
-      const n = edges.length - 1, short = (v) => (Math.abs(v) < 1000 ? String(+v.toFixed(2)) : F.util.int(v));
+      const n = edges.length - 1, texts = __sameUnit(edges);
       const text = (k) => {
-        if (fixed && edges[k + 1] - edges[k] < 0.01) return short(edges[k]);   // a bin of one value (zero, say)
-        const lo = fixed && k > 0 && edges[k] - edges[k - 1] < 0.01 ? edges[k - 1] : edges[k];
-        return short(lo) + (k === n - 1 && !fixed ? '+' : '–' + short(edges[k + 1]));
+        if (fixed && edges[k + 1] - edges[k] < 0.01) return texts[k];   // a bin of one value (zero, say)
+        const lo = fixed && k > 0 && edges[k] - edges[k - 1] < 0.01 ? texts[k - 1] : texts[k];
+        return lo + (k === n - 1 && !fixed ? '+' : '–' + texts[k + 1]);
       };
       return Array.from({ length: n }, (_, k) => text(k));
     }
@@ -82,7 +82,7 @@
       const figs = series.map((s) => this.figures(s));
       if (series.length === 1) {
         const level = F.t('dist.level', { agg: word, by: esc(this.label(this.state.by)), of: esc(this.label(this.state.of)) });
-        return '<span>' + F.t('common.total') + '</span> <span>' + esc(this.label(this.state.of)) + '</span>' + this.info(this.state.of) + ': <b data-role="total">' + F.util.int(figs[0].total) + '</b><br>' +
+        return '<span>' + F.t('common.total') + '</span> <span>' + esc(this.label(this.state.of)) + '</span>' + this.info(this.state.of) + ': <b data-role="total">' + F.util.num(figs[0].total) + '</b><br>' +
           '<span>' + level + '</span>: <b data-role="level">' + F.util.num(figs[0].level) + '</b>';
       }
       return __sidesTable(series.map((s) => esc(s.label)), figs.map((f) => f.total), figs.map((f) => f.level), esc(this.label(this.state.of)), esc(this.label(this.state.by)));
@@ -101,7 +101,7 @@
       }
       const column = s.data.column(s.by), weight = s.data.weight(), rows = s.rows ? Array.from(s.rows) : Array.from({ length: column.length }, (_, i) => i);
       const bins = __quantileBins(rows.map((i) => column[i]), rows.map((i) => weight[i]), this.options.bins || 11);
-      return { edges: new Array(bins.labels.length + 1), fixed: false, labels: bins.labels, binOf: bins.binOf };
+      return { edges: bins.edges, fixed: false, labels: bins.labels, binOf: bins.binOf };
     }
     histogram(series) {
       const bins = this.binning(series[0]);
@@ -129,8 +129,8 @@
       const W = 540, H = 280, L = 56, B = 40, T = 10, R = 16;
       const px = (x) => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - R), py = (y) => H - B - ((y - y0) / (y1 - y0)) * (H - B - T);
       let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;font:11px sans-serif;fill:#444">';
-      for (const t of F.math.ticks(y0, y1, 5)) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + py(t) + '" y2="' + py(t) + '" stroke="#e5e8eb"/><text x="' + (L - 5) + '" y="' + (py(t) + 4) + '" text-anchor="end">' + F.util.num(t) + '</text>';
-      for (const t of F.math.ticks(x0, x1, 6)) svg += '<line x1="' + px(t) + '" x2="' + px(t) + '" y1="' + (H - B) + '" y2="' + (H - B + 4) + '" stroke="#888"/><text x="' + px(t) + '" y="' + (H - B + 16) + '" text-anchor="middle">' + F.util.num(t) + '</text>';
+      for (const t of __niceTicks(y0, y1, 5)) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + py(t) + '" y2="' + py(t) + '" stroke="#e5e8eb"/><text x="' + (L - 5) + '" y="' + (py(t) + 4) + '" text-anchor="end">' + F.util.num(t) + '</text>';
+      for (const t of __niceTicks(x0, x1, 6)) svg += '<line x1="' + px(t) + '" x2="' + px(t) + '" y1="' + (H - B) + '" y2="' + (H - B + 4) + '" stroke="#888"/><text x="' + px(t) + '" y="' + (H - B + 16) + '" text-anchor="middle">' + F.util.num(t) + '</text>';
       lines.forEach((pts, i) => {
         svg += '<polyline fill="none" stroke="' + SIDES[i] + '" stroke-width="2" points="' + pts.map((p) => px(p.x).toFixed(1) + ',' + py(p.y).toFixed(1)).join(' ') + '"/>';
         for (const p of pts) svg += '<circle cx="' + px(p.x).toFixed(1) + '" cy="' + py(p.y).toFixed(1) + '" r="3.5" fill="' + SIDES[i] + '"><title>' + F.util.num(p.x) + ' · ' + F.util.num(p.y) + '</title></circle>';

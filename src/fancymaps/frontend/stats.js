@@ -53,23 +53,10 @@
       this.show(this.active);
       if (this.options.css) this.element.appendChild(F.util.el('style', {}, this.options.css));
       this.enhance();
-      this.clearControls(host);
       if (this.options.open) this.toggle(true);
       this.subscribe();
       F.on('lang', () => this.relabel());
       return this;
-    }
-    /** Moves the map's bottom left controls aside only when the button covers them. */
-    clearControls(host) {
-      const corner = host.querySelector('.maplibregl-ctrl-bottom-left'), button = this.$('button').getBoundingClientRect();
-      if (!corner) return;
-      for (const node of corner.children) {
-        const r = node.getBoundingClientRect();
-        if (r.left < button.right && r.right > button.left && r.top < button.bottom && r.bottom > button.top) {
-          corner.style.left = Math.ceil(button.right - corner.getBoundingClientRect().left) + 'px';
-          return;
-        }
-      }
     }
     addTab(tab) {
       const button = F.util.el('button', { type: 'button', class: 'fm-tab', 'data-tab': tab.name }, F.util.esc(F.t(tab.title)));
@@ -80,6 +67,7 @@
       tab.mountIn(body);
     }
     bind() {
+      F.phone.sheet(this.$('window'), () => this.toggle(false));
       this.$('button').addEventListener('click', () => this.toggle());
       this.bindHeader();
     }

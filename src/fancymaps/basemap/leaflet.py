@@ -5,6 +5,8 @@ from __future__ import annotations
 from branca.element import MacroElement
 from jinja2 import Template
 
+from ..panels.shared import page_script
+
 MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@5.13.0/dist/maplibre-gl.js"
 MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@5.13.0/dist/maplibre-gl.css"
 VECTORGRID_JS = (
@@ -13,6 +15,8 @@ VECTORGRID_JS = (
 MAPLIBRE_LEAFLET_JS = (
     "https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js"
 )
+
+DARK_STYLE = "https://tiles.openfreemap.org/styles/dark"
 
 
 class MapLibreBasemap(MacroElement):
@@ -29,6 +33,7 @@ class MapLibreBasemap(MacroElement):
         <script src="{{ this.js }}"></script>
         <script src="{{ this.leaflet_js }}"></script>
         <script src="{{ this.vectorgrid_js }}"></script>
+        <script>{{ this.page_js }}</script>
         {% endmacro %}
         {% macro script(this, kwargs) %}
         (function() {
@@ -84,6 +89,7 @@ class MapLibreBasemap(MacroElement):
                         if (!tilesLoaded && map.hasLayer(gl)) { map.removeLayer(gl); canvasFallback(); console.warn('MapLibre tiles did not load'); }
                     };
                     var mgl = gl.getMaplibreMap();
+                    window.FancyMaps.dark.watch(function(on) { mgl.setStyle(on ? {{ this.dark|tojson }} : {{ this.style|tojson }}); });
                     mgl.on('sourcedata', function(e) { if (e.tile) { tilesLoaded = true; } });
                     mgl.on('error', function() { setTimeout(dropGl, 1500); });
                     setTimeout(dropGl, 8000);
@@ -105,3 +111,5 @@ class MapLibreBasemap(MacroElement):
         self.js = MAPLIBRE_JS
         self.leaflet_js = MAPLIBRE_LEAFLET_JS
         self.vectorgrid_js = VECTORGRID_JS
+        self.dark = DARK_STYLE
+        self.page_js = page_script()

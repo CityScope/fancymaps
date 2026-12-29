@@ -20,18 +20,8 @@
   const util = F.util = F.util || {};
   util.esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   util.ok = (v) => v != null && isFinite(v);
-  /** Short text of a number: 1.2M, 34k, 123, 12.5, 0.42; a dash when missing. */
-  util.num = (v) => {
-    if (!util.ok(v)) return '–';
-    const a = Math.abs(v);
-    if (a >= 1e9) return (v / 1e9).toFixed(2) + 'G';
-    if (a >= 1e6) return (v / 1e6).toFixed(2) + 'M';
-    if (a >= 1e4) return (v / 1e3).toFixed(0) + 'k';
-    if (a >= 100) return v.toFixed(0);
-    if (a >= 10) return v.toFixed(1);
-    return a >= 1 || a === 0 ? v.toFixed(1) : v.toFixed(2);
-  };
-  util.int = (v) => (util.ok(v) ? Math.round(v).toLocaleString('en-US') : '–');
+  /** Short text of a number, at most 3 significant figures: 1.2M, 34k, 123, 12.5, 0.42; a dash when missing. */
+  util.num = (v) => root.__short(v);
   /** A column name as text when it has no label. */
   util.label = (name, labels) => (labels && labels[name]) || String(name).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   /** An element from a tag, attributes and inner html. */

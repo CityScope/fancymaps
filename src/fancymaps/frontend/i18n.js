@@ -58,12 +58,15 @@
   const button = () => {
     const langs = data().langs;
     if (Object.keys(langs).length < 2 || root.document.querySelector('[data-role="lang"]')) return;
-    const btn = F.util.el('button', { type: 'button', class: 'fm-btn', 'data-role': 'lang', translate: 'no' }, '🌐');
-    btn.style.cssText = 'top:52px;left:10px';
     const menu = F.util.el('div', { class: 'fm-menu', translate: 'no', style: 'display:none' },
       Object.keys(langs).map((c) => '<div data-lang="' + c + '">' + F.util.esc(langs[c]) + '</div>').join(''));
-    btn.title = langs[lang];
-    btn.addEventListener('click', (e) => { e.stopPropagation(); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; });
+    const btn = F.bar.add({ role: 'lang', title: langs[lang], emoji: '🌐', click: () => {
+      const r = btn.getBoundingClientRect();
+      menu.style.left = r.left + 'px';
+      menu.style.top = r.bottom + 6 + 'px';
+      menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    } });
+    btn.setAttribute('translate', 'no');
     menu.addEventListener('click', (e) => {
       const item = e.target.closest('[data-lang]');
       if (!item) return;
@@ -71,7 +74,7 @@
       btn.title = langs[lang];
     });
     root.document.addEventListener('click', () => { menu.style.display = 'none'; });
-    root.document.body.append(btn, menu);
+    root.document.body.append(menu);
   };
   /** Picks the language (saved, else the browser's) and adds the button. */
   const init = (cfg) => {

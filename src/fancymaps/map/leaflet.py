@@ -48,6 +48,29 @@ if (window.location.protocol === "file:") {
 """
 
 
+# the open layer list and the legend leave room for the map on a phone
+_PHONE_CSS = """<style>
+@media (max-width:760px),(max-height:480px){
+.leaflet-control-layers-expanded{max-height:32vh;overflow:auto;max-width:60vw;font-size:14px}
+.leaflet-control-layers label{line-height:28px}
+.hierarchy-legend{max-height:25vh;overflow:auto}
+.leaflet-popup-content{max-height:50vh;overflow:auto}
+}
+</style>"""
+
+
+def add_layer_control(m: "folium.Map") -> None:
+    """Adds the open layer list, sized for phones too.
+
+    Args:
+        m: Map.
+    """
+    import folium
+
+    folium.LayerControl(collapsed=False).add_to(m)
+    m.get_root().header.add_child(folium.Element(_PHONE_CSS))
+
+
 def _layer_js(hmap: "HierarchyMap", name: str, band: tuple, gdf: Optional["gpd.GeoDataFrame"], names: Dict[str, str]) -> str:
     """VectorGrid JavaScript of one level.
 
@@ -217,6 +240,8 @@ def build_folium_map(hmap: "HierarchyMap", existing_map: Optional["folium.Map"] 
         f'<script src="{VECTORGRID_CDN}"></script>\n'
             f"<script>\n"
             f"window.addEventListener('load', function() {{\n"
+            # called by the plugin on every click, gone from newer Leaflet
+            f"L.DomEvent.fakeStop = L.DomEvent.fakeStop || function() {{ return true; }};\n"
             f"{js_blocks}\n"
             f"}});\n"
             f"</script>\n"
@@ -271,5 +296,5 @@ def open_multi_map(multi: "MultiHierarchyMap") -> Any:
             existing_map=m, target=fg, key_prefix=f"{group_name}:"
         )
 
-    folium.LayerControl(collapsed=False).add_to(m)
+    add_layer_control(m)
     return m

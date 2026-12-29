@@ -108,3 +108,18 @@ def test_card_shell_fits_the_open_card(page):
       card.remove(); return [before, shown, moves.length];
     }""")
     assert moved == [0, 1, 2]
+
+
+def test_feature_filter_reaches_the_style(tmp_path):
+    """A level's filter is written in its MapLibre layer."""
+    from geohierarchy.core import GeoHierarchy
+
+    from fancymaps.map.hierarchy import HierarchyMap
+    from fancymaps.map.maplibre import MapLibreHierarchyMap
+
+    gh = GeoHierarchy(crs=4326)
+    gh.add_level("areas", table(), id_col=table().columns[0])
+    for wanted in (None, ["has", "population"]):
+        hmap = HierarchyMap(gh, levels=["areas"], tiles_dir=str(tmp_path / "tiles")).configure_level("areas", feature_filter=wanted)
+        layer, = MapLibreHierarchyMap(hmap)._sources_and_layers("tiles")[1]
+        assert layer.get("filter") == wanted

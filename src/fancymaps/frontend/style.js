@@ -31,12 +31,11 @@
 .fm-card-item{display:flex;justify-content:space-between;gap:8px;padding:3px 4px;border-radius:5px;cursor:pointer}
 .fm-card-item:hover{background:#eef3fa}
 .fm-info{width:14px;height:14px;border-radius:50%;border:1px solid #b8bec6;background:#fff;color:#667;font:italic 10px serif;line-height:12px;padding:0;cursor:pointer;vertical-align:middle}
-.fm-menu{position:absolute;z-index:100000;top:52px;left:50px;background:#fff;border:1px solid #ccc;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.3);padding:4px 0;min-width:130px;max-height:70vh;overflow:auto;font:13px sans-serif}
+.fm-menu{position:absolute;z-index:100000;background:#fff;border:1px solid #ccc;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.3);padding:4px 0;min-width:130px;max-height:70vh;overflow:auto;font:13px sans-serif}
 .fm-menu div{padding:6px 12px;cursor:pointer}
 .fm-menu div:hover{background:#eef3fa}
 .fm-sheet{position:fixed;left:0;right:0;bottom:0;z-index:2000;background:#fff;border-radius:14px 14px 0 0;box-shadow:0 -2px 12px rgba(0,0,0,.3);padding:12px 14px;max-height:55vh;overflow:auto}
 .fm-sheet .fm-card{max-width:none}
-@media (max-width:700px){.fm-tab{padding:7px 3px;font-size:11px}.fm-stats-window{width:96vw;left:2vw;min-width:0;resize:vertical}.fm-controls-box{right:10px}.fm-stats-window{bottom:100px;height:calc(100vh - 190px)}[data-role=button].fm-btn{bottom:56px!important}}
 `;
   if (typeof document === 'undefined' || document.getElementById('fm-style')) return;
   const node = document.createElement('style');

@@ -15,9 +15,9 @@ class Distribution(Panel):
         values: Columns that can be binned.
         weights: Columns that can be distributed (counts).
         labels: ``column -> text``.
-        bins: Number of bins of the histogram.
+        bins: Most bins of the histogram; their edges are round numbers.
         view: ``"histogram"`` or ``"curve"`` (group means by quantiles of the binned column).
-        edges: Fixed bin edges of a column, ``column -> [lowest, ..., highest]``; others use equal widths between the 2nd and 98th percentile.
+        edges: Fixed bin edges of a column, ``column -> [lowest, ..., highest]``; others use equal, round widths between the 2nd and 98th percentile.
         aggregate: ``"mean"`` or ``"median"``.
         views: Views offered; a selector shows when more than one.
         info: ``column -> text`` of its info button.

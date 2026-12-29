@@ -80,7 +80,7 @@ class HierarchyLegend(MacroElement):
 
         self._template = Template(f"""
         {{% macro html(this, kwargs) %}}
-        <div id="{container_id}" style="
+        <div id="{container_id}" class="hierarchy-legends" style="
             position:fixed; {pos_css} z-index:9999; background:white;
             padding:8px 10px; border-radius:4px; box-shadow:0 1px 4px rgba(0,0,0,0.4);
             font-family:Arial, sans-serif;">
@@ -92,14 +92,20 @@ class HierarchyLegend(MacroElement):
         (function() {{
           var map = {{{{this._parent.get_name()}}}};
           var ranges = {ranges_js};
+          var box = document.getElementById('{container_id}'), first = document.querySelector('.hierarchy-legends');
+          if (first !== box && first.textContent === box.textContent) {{ box.remove(); return; }}   // two maps with one scale
+          if (first !== box) {{ box.style.position = 'static'; box.style.boxShadow = 'none'; box.style.padding = '6px 0 0'; first.appendChild(box); }}
           function updateLegend() {{
-            var z = map.getZoom();
+            var z = map.getZoom(), any = false;
             Object.keys(ranges).forEach(function(id) {{
-              var el = document.getElementById(id);
+              var el = box.querySelector('#' + CSS.escape(id));
               if (!el) return;
               var r = ranges[id];
-              el.style.display = (z >= r[0] && z <= r[1]) ? 'block' : 'none';
+              var on = z >= r[0] && z <= r[1];
+              any = any || on;
+              el.style.display = on ? 'block' : 'none';
             }});
+            box.style.display = any ? 'block' : 'none';
           }}
           map.on('zoomend', updateLegend);
           map.whenReady(updateLegend);

@@ -41,7 +41,7 @@ def page_html() -> str:
     sources = [script(), *((FRONTEND / f).read_text(encoding="utf-8") for f in files)]
     scripts = "".join(f"<script>{s}</script>" for s in sources)
     boot = json.dumps([legend.payload(), stats.payload(), controls.payload()])
-    return f"""<!doctype html><meta charset="utf-8"><body style="margin:0;background:#e9eef2;height:100vh;position:relative;overflow:hidden">{scripts}
+    return f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#e9eef2;height:100vh;position:relative;overflow:hidden">{scripts}
 <script>
 FancyMaps.sample.register('discomfort', {{inputs: ['temp'], label: 'Discomfort', params: {{ideal: {{value: 15, min: 5, max: 25, step: 1, label: 'Ideal temperature'}}}},
   compute: (c, p, n) => Array.from({{length: n}}, (_, i) => Math.abs(c.temp[i] - p.ideal))}});
@@ -98,11 +98,13 @@ def test_distribution_numbers(page):
     c, *_ = arrays()
     w, t = c["people"], c["temp"]
     lo, hi = wq(t, w, 0.02), wq(t, w, 0.98)
-    edges = np.linspace(lo, hi, 12)
-    k = np.clip(np.searchsorted(edges, t, side="right") - 1, 0, 10)
-    expect = np.bincount(k, w, 11)
+    step = min(s for s in (0.5, 1, 2, 5, 10) if np.ceil(hi / s) - np.floor(lo / s) <= 11)
+    edges = np.arange(np.floor(lo / step), np.ceil(hi / step) + 1) * step
+    n = len(edges) - 1
+    k = np.clip(np.searchsorted(edges, t, side="right") - 1, 0, n - 1)
+    expect = np.bincount(k, w, n)
     got = page.eval_on_selector_all("[data-bin]", "n => n.map(e => [+e.dataset.bin, +e.dataset.sum])")
-    assert len(got) == 11
+    assert len(got) == n
     for i, s in got:
         assert s == pytest.approx(expect[i], abs=0.5)
     level = page.inner_text("[data-role=level]")
@@ -263,3 +265,49 @@ def test_a_phone_shows_one_window_at_a_time(page):
             other.evaluate("document.querySelector('.fm-stats [data-role=button]').click()")
             assert seen(".fm-stats-window") and not seen(".fm-controls-box")
         other.close()
+
+
+@pytest.mark.parametrize("size", [(390, 844), (844, 390)])
+def test_windows_are_sheets_on_a_phone(page, size):
+    context = page.context.browser.new_context(viewport={"width": size[0], "height": size[1]}, screen={"width": size[0], "height": size[1]},
+                                               is_mobile=True, has_touch=True, user_agent="Mozilla/5.0 (iPhone) Mobile")
+    phone = context.new_page()
+    phone.set_content(page_html())
+    box = phone.locator(".fm-stats-window").bounding_box()
+    assert box["x"] == 0 and round(box["y"] + box["height"]) == size[1]
+    assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if size[0] < size[1]:
+        phone.locator(".fm-stats-window .fm-grip i").click()
+        assert phone.locator(".fm-stats-window").bounding_box()["height"] > box["height"]
+    phone.locator(".fm-stats-window .fm-grip button").click()
+    assert not phone.locator(".fm-stats-window").is_visible()
+    for button in phone.locator(".fm-btn").all():
+        assert button.bounding_box()["width"] >= 44
+    context.close()
+
+
+def test_a_computer_has_no_phone_layout(page):
+    assert not page.evaluate("document.documentElement.classList.contains('fm-phone')")
+    assert not page.locator(".fm-grip").first.is_visible()
+
+
+@pytest.mark.parametrize(("lo", "hi", "labels"), [
+    (0, 25502, ["0–5k", "5k–10k", "10k–15k", "15k–20k", "20k+"]), (0, 1, ["0–0.1", "0.1–0.2"]), (3.2, 47, ["0–5", "5–10"]),
+    (1951, 2019, ["1,950–1,960", "1,960–1,970"]), (-3, 12, ["-4–-2", "-2–0"])])
+def test_bins_have_round_edges(page, lo, hi, labels):
+    got = page.evaluate("([lo, hi]) => { const x = Array.from({length: 101}, (_, i) => lo + (hi - lo) * i / 100); return __quantileBins(x, x.map(() => 1), 11).labels; }", [lo, hi])
+    assert got[:len(labels)] == labels and len(got) <= 11
+
+
+def test_bins_say_what_lies_beyond(page):
+    got = page.evaluate("() => { const x = Array.from({length: 1000}, (_, i) => 20 + i / 50).concat([-500, 900]); return __quantileBins(x, x.map(() => 1), 11).labels; }")
+    assert got[0].startswith("<") and got[-1].endswith("+")
+
+
+def test_numbers_have_three_figures_at_most(page):
+    got = page.evaluate("[118403, 1234.5, 999.6, 0.004237, 0, 25.04, 1.2e6, -45600, null].map((v) => FancyMaps.util.num(v))")
+    assert got == ["118k", "1,230", "1,000", "0.00424", "0", "25", "1.2M", "-45.6k", "–"]
+
+
+def test_ticks_of_a_log_axis_are_round(page):
+    assert [round(float(np.exp(t))) for t in page.evaluate("__logTicks(Math.log(8), Math.log(1100), 4)")] == [10, 20, 50, 100, 200, 500, 1000]

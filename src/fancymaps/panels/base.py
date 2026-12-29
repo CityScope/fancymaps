@@ -4,8 +4,10 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Iterable, List, Mapping, Sequence
 
+from .shared import PAGE_FILES
+
 #: files every panel needs, in load order
-CORE_SCRIPTS = ("core.js", "style.js", "i18n.js", "math.js", "sampledb.js", "sample.js", "compare.js", "colorby.js", "panel.js")
+CORE_SCRIPTS = ("shared/num.js", "core.js", "style.js", "i18n.js", "math.js", "sampledb.js", "sample.js", "compare.js", "colorby.js", "panel.js", *PAGE_FILES)
 
 
 def merge_scripts(*groups: Iterable[str]) -> List[str]:
