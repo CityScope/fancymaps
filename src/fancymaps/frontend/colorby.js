@@ -1,0 +1,61 @@
+/* Colour scales and "Colour by": the same scale colours the panels, the legend and the map layers. */
+(function (root) {
+  'use strict';
+  const F = root.FancyMaps = root.FancyMaps || {};
+  const C = F.colorby = F.colorby || {};
+  /** Red - yellow - green, low to high. */
+  C.RDYLGN = ['#a50026', '#d73027', '#f46d43', '#fdae61', '#fee08b', '#ffffbf', '#d9ef8b', '#a6d96a', '#66bd63', '#1a9850', '#006837'];
+  C.CATEGORICAL = ['#2a6fdb', '#e07b1a', '#2e8b57', '#c0392b', '#7b4fb3', '#8c6d3f', '#d64f92', '#4a8a96'];
+
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  /** The colour at t (0..1) of a ramp. */
+  C.at = (ramp, t) => {
+    const x = Math.max(0, Math.min(1, t)) * (ramp.length - 1), i = Math.min(ramp.length - 2, Math.floor(x));
+    const a = rgb(ramp[i]), b = rgb(ramp[i + 1]);
+    return hex(a.map((v, k) => v + (b[k] - v) * (x - i)));
+  };
+
+  /**
+   * A scale of a column spec {key, domain?: [lo, hi], ramp?, categories?: {value: colour}|string[]}.
+   * The domain defaults to the 2nd and 98th percentile of the values.
+   */
+  C.scale = (spec, values, weights) => {
+    if (spec.categories) {
+      const map = Array.isArray(spec.categories)
+        ? Object.fromEntries(spec.categories.map((v, i) => [v, C.CATEGORICAL[i % C.CATEGORICAL.length]])) : spec.categories;
+      return { key: spec.key, categories: map, color: (v) => map[v] || '#999999' };
+    }
+    const ramp = spec.ramp || C.RDYLGN;
+    let domain = spec.domain;
+    if (!domain) {
+      const edges = values ? F.math.edges(values, weights, 1) : [0, 1];
+      domain = [edges[0], edges[1]];
+    }
+    const t = (v) => (v - domain[0]) / (domain[1] - domain[0] || 1);
+    return { key: spec.key, domain, ramp, t, color: (v) => (v == null || v !== v ? '#cccccc' : C.at(ramp, t(v))) };
+  };
+
+  /** A maplibre paint expression of the scale, reading a property or a feature state. */
+  C.expression = (scale, read) => {
+    const input = read || ['get', scale.key];
+    if (scale.categories) return ['match', input, ...Object.entries(scale.categories).flat(), '#999999'];
+    const [lo, hi] = scale.domain, n = scale.ramp.length - 1;
+    const stops = scale.ramp.flatMap((c, i) => [lo + ((hi - lo || 1) * i) / n, c]);
+    return ['case', ['==', input, null], '#cccccc', ['interpolate', ['linear'], ['to-number', input], ...stops]];
+  };
+  /** Opacity between `low` and `base` following a column (15th to 85th percentile), contrast 0..1. */
+  C.opacity = (domain, read, base, contrast) => {
+    const floor = base * (1 - 0.95 * contrast);
+    return ['interpolate', ['linear'], ['to-number', read, domain[0]], domain[0], floor, domain[1] > domain[0] ? domain[1] : domain[0] + 1, base];
+  };
+  /** Colours the fill / circle / line layers of a map by the scale. */
+  C.paint = (map, layers, scale) => {
+    const prop = { fill: 'fill-color', circle: 'circle-color', line: 'line-color', 'fill-extrusion': 'fill-extrusion-color' };
+    for (const id of layers) {
+      const layer = map.getLayer(id);
+      if (layer && prop[layer.type]) map.setPaintProperty(id, prop[layer.type], C.expression(scale));
+    }
+    F.emit('colorby', scale);
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

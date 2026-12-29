@@ -1,0 +1,41 @@
+[project]
+name = "fancymaps"
+version = "0.1.0"
+description = "Interactive maps of any spatial data: layers, colour by, panels, controls, 3D."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "EUPL-1.2"
+authors = [{ name = "Miguel Ureña Pliego" }]
+dependencies = [
+    "geohierarchy @ git+https://github.com/CityScope/geohierarchy.git",
+    "geopandas>=0.14.0",
+    "pandas>=2.3.3",
+    "polars>=1.0.0",
+    "pyarrow>=15.0.0",
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+    "shapely>=2.0.0",
+    "h3>=4.0.0",
+    "folium>=0.16.0",
+    "branca>=0.7.0",
+    "mercantile>=1.2.1",
+    "mapbox-vector-tile>=2.0.1",
+    "matplotlib>=3.8.0",
+    "freestiler>=0.2.0",
+    "pmtiles>=3.7.0",
+    "tqdm>=4.67.1",
+]
+
+[project.optional-dependencies]
+notebook = ["ipywidgets>=8.0", "anywidget>=0.9"]
+test = ["pytest>=8.0.0", "playwright>=1.40"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fancymaps"]

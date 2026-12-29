@@ -1,0 +1,85 @@
+﻿key,en,es,ca,eu,de,fr,pt,tr,ru,vi,zh,ja,ar,he
+stats.title,Statistics,Estadísticas,Estadístiques,Estatistikak,Statistik,Statistiques,Estatísticas,İstatistikler,Статистика,Thống kê,统计,統計,الإحصاءات,סטטיסטיקה
+dist.title,Distribution,Distribución,Distribució,Banaketa,Verteilung,Distribution,Distribuição,Dağılım,Распределение,Phân bố,分布,分布,التوزيع,התפלגות
+cor.title,Correlation,Correlación,Correlació,Korrelazioa,Korrelation,Corrélation,Correlação,Korelasyon,Корреляция,Tương quan,相关性,相関,الارتباط,מתאם
+rank.title,Ranking,Clasificación,Classificació,Sailkapena,Rangliste,Classement,Classificação,Sıralama,Рейтинг,Xếp hạng,排名,ランキング,الترتيب,דירוג
+controls.title,Map settings,Ajustes del mapa,Configuració del mapa,Maparen ezarpenak,Karteneinstellungen,Réglages de la carte,Definições do mapa,Harita ayarları,Настройки карты,Cài đặt bản đồ,地图设置,地図の設定,إعدادات الخريطة,הגדרות מפה
+scope.area,Area,Zona,Zona,Eremua,Gebiet,Zone,Zona,Alan,Зона,Khu vực,区域,範囲,المنطقة,אזור
+scope.all,Whole area,Toda el área,Tota l'àrea,Eremu osoa,Ganzes Gebiet,Toute la zone,Toda a área,Tüm alan,Вся территория,Toàn khu vực,整个区域,全域,المنطقة كاملة,כל האזור
+scope.view,Map view,Vista del mapa,Vista del mapa,Maparen ikuspegia,Kartenausschnitt,Vue de la carte,Vista do mapa,Harita görünümü,Вид карты,Khung nhìn bản đồ,地图视图,地図の表示範囲,عرض الخريطة,תצוגת המפה
+scope.selection,Selection,Selección,Selecció,Hautapena,Auswahl,Sélection,Seleção,Seçim,Выбор,Vùng chọn,所选,選択範囲,التحديد,בחירה
+common.show,Show,Mostrar,Mostra,Erakutsi,Anzeigen,Afficher,Mostrar,Göster,Показать,Hiện,显示,表示,إظهار,הצגה
+common.none,None,Ninguno,Cap,Bat ere ez,Keine,Aucun,Nenhum,Yok,Нет,Không có,无,なし,بدون,ללא
+common.total,Total,Total,Total,Guztira,Gesamt,Total,Total,Toplam,Всего,Tổng,合计,合計,المجموع,"סה""כ"
+dist.histogram,Histogram,Histograma,Histograma,Histograma,Histogramm,Histogramme,Histograma,Histogram,Гистограмма,Biểu đồ tần suất,直方图,ヒストグラム,مدرج تكراري,היסטוגרמה
+dist.curve,Curve,Curva,Corba,Kurba,Kurve,Courbe,Curva,Eğri,Кривая,Đường cong,曲线,曲線,المنحنى,עקומה
+dist.binned,Binned by,Agrupado por,Agrupat per,Honen arabera multzokatua,Gruppiert nach,Regroupé par,Agrupado por,Şuna göre gruplandı,Группировка по,Nhóm theo,分组依据,グループ化の基準,مجمّع حسب,מקובץ לפי
+dist.by,Distribute by,Distribuir por,Distribueix per,Banatu honen arabera,Verteilen nach,Répartir par,Distribuir por,Şuna göre dağıt,Распределить по,Phân bổ theo,分配依据,配分の基準,توزيع حسب,חלוקה לפי
+dist.compare,Compare with,Comparar con,Compara amb,Alderatu honekin,Vergleichen mit,Comparer avec,Comparar com,Şununla karşılaştır,Сравнить с,So sánh với,对比,比較対象,قارن مع,השוואה עם
+agg.label,Aggregate,Agregación,Agrega,Bildu,Aggregieren,Agréger,Agregar,Topla,Агрегировать,Tổng hợp,汇总,集計,تجميع,צבירה
+agg.mean,Mean,Media,Mitjana,Batezbestekoa,Mittelwert,Moyenne,Média,Ortalama,Среднее,Trung bình,平均值,平均,المتوسط,ממוצע
+agg.median,Median,Mediana,Mediana,Mediana,Median,Médiane,Mediana,Medyan,Медиана,Trung vị,中位数,中央値,الوسيط,חציון
+cor.target,Correlate with,Correlacionar con,Correlaciona amb,Korrelazionatu honekin,Korrelieren mit,Corréler avec,Correlacionar com,Şununla ilişkilendir,Корреляция с,Tương quan với,关联,相関の対象,ارتباط مع,מתאם עם
+cor.effect,Effect (vs control),Efecto (frente al control),Efecte (respecte al control),Eragina (kontrolaren aldean),Effekt (ggü. Kontrolle),Effet (vs contrôle),Efeito (vs controle),Etki (kontrole göre),Эффект (к контролю),Tác động (so với biến kiểm soát),效应（相对控制变量）,効果（対照比）,الأثر (مقارنة بمتغير الضبط),השפעה (מול משתנה הבקרה)
+cor.gain,Adds to R²,Aporta al R²,Afegeix a R²,R²-ri gehitzen dio,Trägt zu R² bei,Ajoute à R²,Acrescenta ao R²,R²'ye katkısı,Добавляет к R²,Đóng góp vào R²,对 R² 的贡献,R²への寄与,يضيف إلى R²,תורם ל-R²
+cor.partial,At the same {name},Con igual {name},Amb igual {name},{name} berdinarekin,Bei gleichem Wert: {name},À valeur égale : {name},Com igual {name},Aynı {name} düzeyinde,При равном значении: {name},Cùng mức {name},在相同{name}下,{name}が同じ場合,عند تساوي {name},באותה רמת {name}
+cor.search,Search a column...,Buscar una columna...,Cerca una columna...,Bilatu zutabe bat...,Spalte suchen...,Rechercher une colonne...,Procurar uma coluna...,Sütun ara...,Искать столбец...,Tìm một cột...,搜索列...,列を検索...,ابحث عن عمود...,חיפוש עמודה...
+cor.variable,Variable,Variable,Variable,Aldagaia,Variable,Variable,Variável,Değişken,Переменная,Biến,变量,変数,المتغير,משתנה
+cor.r2,R² {alone} {name} alone → {top} with the top five,R² {alone} solo {name} → {top} con las cinco primeras,R² {alone} només {name} → {top} amb les cinc primeres,R² {alone} {name} bakarrik → {top} lehen bostekin,R² {alone} nur {name} → {top} mit den fünf stärksten,R² : {alone} {name} seul → {top} avec les cinq premières,R² {alone} só {name} → {top} com as cinco primeiras,R² {alone} yalnız {name} → {top} ilk beşle,R² {alone} только {name} → {top} с пятью главными,R² {alone} chỉ {name} → {top} với năm biến đầu,R² 仅{name} {alone} → 加前五项 {top},R² {name}のみ {alone} → 上位5項目で {top},R² ‏{alone} {name} وحده ← {top} مع أقوى خمسة,R² ‏{alone} {name} בלבד ← {top} עם חמשת המובילים
+rank.level,Level,Nivel,Nivell,Maila,Ebene,Niveau,Nível,Düzey,Уровень,Mức,级别,レベル,المستوى,רמה
+rank.by,Rank by,Ordenar por,Ordena per,Sailkatu honen arabera,Rangfolge nach,Classer par,Ordenar por,Sıralama ölçütü,Ранжировать по,Xếp hạng theo,排序依据,並べ替えの基準,ترتيب حسب,דירוג לפי
+rank.highest,Highest first,De mayor a menor,De més a menys,Handienetik txikienera,Höchste zuerst,Du plus élevé au plus bas,Do maior para o menor,Yüksekten düşüğe,По убыванию,Cao đến thấp,从高到低,高い順,الأعلى أولاً,מהגבוה לנמוך
+rank.lowest,Lowest first,De menor a mayor,De menys a més,Txikienetik handienera,Niedrigste zuerst,Du plus bas au plus élevé,Do menor para o maior,Düşükten yükseğe,По возрастанию,Thấp đến cao,从低到高,低い順,الأدنى أولاً,מהנמוך לגבוה
+rank.search,Place or rank...,Lugar o puesto...,Lloc o posició...,Lekua edo postua...,Ort oder Rang...,Lieu ou rang...,Lugar ou posição...,Yer veya sıra...,Место или номер...,Địa điểm hoặc hạng...,地点或名次...,場所または順位...,المكان أو الترتيب...,מקום או דירוג...
+rank.rank,Rank,Puesto,Posició,Postua,Rang,Rang,Posição,Sıra,Место,Hạng,排名,順位,الترتيب,דירוג
+rank.go,Go to,Ir allí,Vés-hi,Joan,Hingehen,Y aller,Ir para lá,Git,Перейти,Đi đến,前往,移動,انتقل,מעבר
+rank.nomatch,No match,Sin resultados,Cap resultat,Emaitzarik ez,Kein Treffer,Aucun résultat,Sem resultados,Eşleşme yok,Нет совпадений,Không có kết quả,无匹配,該当なし,لا نتائج,אין תוצאות
+controls.background,Background map,Mapa de fondo,Mapa de fons,Atzeko mapa,Hintergrundkarte,Fond de carte,Mapa de fundo,Altlık harita,Подложка,Bản đồ nền,底图,背景地図,خريطة الخلفية,מפת רקע
+controls.shape,Shape,Trazado,Traçat,Trazadura,Linienverlauf,Tracé,Traçado,Güzergâh,Трасса,Hình tuyến,线形,線形状,المسار,תוואי
+controls.opacity,Opacity,Opacidad,Opacitat,Opakutasuna,Deckkraft,Opacité,Opacidade,Opaklık,Непрозрачность,Độ mờ đục,不透明度,不透明度,العتامة,אטימות
+controls.color,Colour by,Color según,Color segons,Kolorea honen arabera,Farbe nach,Couleur selon,Cor por,Renk ölçütü,Цвет по,Tô màu theo,着色依据,色分け,اللون حسب,צבע לפי
+controls.opacityby,Opacity by,Opacidad por,Opacitat per,Opakotasuna,Deckkraft nach,Opacité par,Opacidade por,Opaklık ölçütü,Прозрачность по,Độ mờ theo,透明度依据,不透明度の基準,الشفافية حسب,שקיפות לפי
+controls.fixed,None (fixed),Ninguno (fijo),Cap (fix),Bat ere ez (finkoa),Keine (fest),Aucun (fixe),Nenhum (fixo),Yok (sabit),Нет (фиксировано),Không có (cố định),无（固定）,なし(固定),بدون (ثابت),ללא (קבוע)
+controls.contrast,Contrast,Contraste,Contrast,Kontrastea,Kontrast,Contraste,Contraste,Karşıtlık,Контраст,Độ tương phản,对比度,コントラスト,التباين,ניגודיות
+popup.close,Close,Cerrar,Tanca,Itxi,Schließen,Fermer,Fechar,Kapat,Закрыть,Đóng,关闭,閉じる,إغلاق,סגירה
+popup.show_all,Show all {n} statistics,Mostrar las {n} estadísticas,Mostra les {n} estadístiques,Erakutsi {n} estatistikak,Alle {n} Statistiken zeigen,Afficher les {n} statistiques,Mostrar as {n} estatísticas,{n} istatistiğin tümünü göster,Показать все показатели: {n},Hiện tất cả {n} số liệu,显示全部 {n} 项统计,全{n}件の統計を表示,عرض كل الإحصاءات ({n}),הצגת כל {n} הנתונים
+popup.hide_all,Hide all {n} statistics,Ocultar las {n} estadísticas,Amaga les {n} estadístiques,Ezkutatu {n} estatistikak,Alle {n} Statistiken ausblenden,Masquer les {n} statistiques,Ocultar as {n} estatísticas,{n} istatistiğin tümünü gizle,Скрыть все показатели: {n},Ẩn tất cả {n} số liệu,隐藏全部 {n} 项统计,全{n}件の統計を隠す,إخفاء كل الإحصاءات ({n}),הסתרת כל {n} הנתונים
+popup.higher,Higher than {p}% of {name},Mayor que el {p}% de: {name},Més alt que el {p}% de: {name},{name}: %{p} baino handiagoa,Höher als {p}% von: {name},Supérieur à {p}% de : {name},Maior que {p}% de: {name},{name} içinde %{p} değerinden yüksek,"Выше, чем {p}% ({name})",Cao hơn {p}% ({name}),高于{name}中的 {p}%,{name}の{p}%より高い,أعلى من {p}% من: {name},גבוה מ-{p}% מתוך: {name}
+popup.in_view,in view,a la vista,a la vista,ikusgai,im Ausschnitt,à l’écran,na vista,görünümde,в кадре,trong khung nhìn,当前视图,表示中,المعروض,בתצוגה
+popup.all,all,todos,tots,guztiak,alle,tous,todos,tümü,все,tất cả,全部,すべて,الكل,הכול
+popup.other,Other,Otros,Altres,Bestelakoak,Sonstige,Autres,Outros,Diğer,Прочее,Khác,其他,その他,أخرى,אחר
+view3d.button,3D,3D,3D,3D,3D,3D,3D,3D,3D,3D,3D,3D,3D,3D
+aoi.search,Search a place...,Buscar un lugar...,Cerca un lloc...,Bilatu leku bat...,Ort suchen...,Chercher un lieu...,Pesquisar um lugar...,Bir yer ara...,Найти место...,Tìm địa điểm...,搜索地点...,場所を検索...,ابحث عن مكان...,חיפוש מקום...
+aoi.upload,Upload an area,Subir una zona,Puja una zona,Igo eremu bat,Gebiet hochladen,Importer une zone,Carregar uma área,Alan yükle,Загрузить область,Tải lên khu vực,上传区域,区域をアップロード,تحميل منطقة,העלאת אזור
+map.title,Map,Mapa,Mapa,Mapa,Karte,Carte,Mapa,Harita,Карта,Bản đồ,地图,地図,الخريطة,מפה
+basemap.positron,Light,Claro,Clar,Argia,Hell,Clair,Claro,Açık,Светлая,Sáng,浅色,ライト,فاتح,בהיר
+basemap.bright,Bright,Vivo,Viu,Bizia,Kräftig,Vif,Vivo,Canlı,Яркая,Tươi,鲜明,ブライト,ساطع,עז
+basemap.liberty,Liberty,Liberty,Liberty,Liberty,Liberty,Liberty,Liberty,Liberty,Liberty,Liberty,Liberty,Liberty,Liberty,Liberty
+basemap.dark,Dark,Oscuro,Fosc,Iluna,Dunkel,Sombre,Escuro,Koyu,Тёмная,Tối,深色,ダーク,داكن,כהה
+cor.local,Effect by place (vs {name}),Efecto según el lugar (frente a {name}),Efecte segons el lloc (respecte a {name}),Eragina lekuaren arabera ({name} aldean),Effekt je Ort (ggü. {name}),Effet selon le lieu (vs {name}),Efeito por lugar (vs {name}),Yere göre etki ({name} göre),Эффект по месту (к: {name}),Tác động theo nơi (so với {name}),各地效应（相对{name}）,場所ごとの効果（{name}比）,الأثر حسب المكان (مقارنة بـ {name}),השפעה לפי מקום (מול {name})
+cor.positive,positive: {share},positivo: {share},positiu: {share},positiboa: {share},positiv: {share},positif : {share},positivo: {share},pozitif: {share},положительно: {share},dương: {share},正向：{share},正：{share},موجب: {share},חיובי: {share}
+cor.coverage,Coverage,Cobertura,Cobertura,Estaldura,Abdeckung,Couverture,Cobertura,Kapsama,Охват,Độ phủ,覆盖率,カバー率,التغطية,כיסוי
+rank.weight,Weight,Ponderación,Ponderació,Haztapena,Gewichtung,Pondération,Ponderação,Ağırlık,Вес,Trọng số,权重,重み,الوزن,משקל
+rank.per,Per,Por,Per,Honen arabera,Pro,Par,Por,Başına,На,Theo,每,あたり,لكل,לפי
+layers.show_controls,Show the controls,Mostrar los controles,Mostra els controls,Erakutsi kontrolak,Steuerung anzeigen,Afficher les commandes,Mostrar os controlos,Denetimleri göster,Показать элементы управления,Hiện bảng điều khiển,显示控件,コントロールを表示,إظهار عناصر التحكم,הצגת הפקדים
+layers.hide_controls,Hide the controls (keep the legend),Ocultar los controles (mantener la leyenda),Amaga els controls (manté la llegenda),Ezkutatu kontrolak (utzi legenda),Steuerelemente ausblenden (Legende behalten),Masquer les commandes (garder la légende),Ocultar os controlos (manter a legenda),Denetimleri gizle (göstergeyi koru),Скрыть элементы управления (оставить легенду),Ẩn các điều khiển (giữ chú giải),隐藏控件（保留图例）,コントロールを隠す(凡例は残す),إخفاء عناصر التحكم (مع إبقاء المفتاح),הסתרת הפקדים (השארת המקרא)
+legend.show,Show the legend,Mostrar la leyenda,Mostra la llegenda,Erakutsi legenda,Legende anzeigen,Afficher la légende,Mostrar a legenda,Göstergeyi göster,Показать легенду,Hiện chú giải,显示图例,凡例を表示,إظهار وسيلة الإيضاح,הצגת המקרא
+legend.hide,Hide the legend,Ocultar la leyenda,Amaga la llegenda,Ezkutatu legenda,Legende ausblenden,Masquer la légende,Ocultar a legenda,Göstergeyi gizle,Скрыть легенду,Ẩn chú giải,隐藏图例,凡例を隠す,إخفاء المفتاح,הסתרת המקרא
+cor.range,{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi},{lo} – {hi}
+dist.level,{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by},{agg} {by}
+text.autonomous_community,Autonomous community,Comunidad autónoma,Comunitat autònoma,Autonomia-erkidegoa,Autonome Gemeinschaft,Communauté autonome,Comunidade autónoma,Özerk topluluk,Автономное сообщество,Cộng đồng tự trị,自治区,自治州,منطقة ذات حكم ذاتي,קהילה אוטונומית
+text.block,Block,Manzana,Illa de cases,Etxadia,Baublock,Îlot,Quarteirão,Yapı adası,Квартал,Khối phố,街区,街区,مربع سكني,גוש
+text.block_group,Block group,Grupo de manzanas,Grup d'illes de cases,Etxadi-taldea,Blockgruppe,Groupe d'îlots,Grupo de quarteirões,Ada grubu,Группа кварталов,Nhóm khối phố,街区组,街区グループ,مجموعة مربعات سكنية,קבוצת גושים
+text.census_district,Census district,Distrito censal,Districte censal,Errolda-barrutia,Zensusbezirk,District de recensement,Distrito censitário,Sayım bölgesi,Переписной район,Quận điều tra,普查区,国勢調査地区,منطقة التعداد,רובע מפקד
+text.census_section,Census section,Sección censal,Secció censal,Errolda-sekzioa,Zensusbezirk,Section de recensement,Secção censitária,Sayım bölgesi,Переписной участок,Khu điều tra,普查区段,国勢調査区,قطاع تعداد,אזור מפקד
+text.census_tract,Census tract,Sección censal (tract),Secció censal (tract),Errolda-barrutia (tract),Zensusbezirk (Tract),Secteur de recensement (tract),Setor censitário (tract),Sayım bölgesi (tract),Переписной район (tract),Khu điều tra (tract),普查区 (tract),国勢統計区 (tract),منطقة تعداد (tract),אזור מפקד (tract)
+text.county,County,Condado,Comtat,Konderria,Landkreis,Comté,Condado,İlçe,Округ,Quận,县,郡,مقاطعة,מחוז
+text.municipality,Municipality,Municipio,Municipi,Udalerria,Gemeinde,Commune,Município,Belediye,Муниципалитет,Đô thị (cấp địa phương),市镇,市区町村,البلدية,עירייה
+text.nation,Nation,País,País,Herrialdea,Land,Pays,País,Ülke,Страна,Quốc gia,全国,全国,الدولة,מדינה
+text.place,Place,Lugar,Lloc,Lekua,Ort,Lieu,Local,Yer,Место,Địa điểm,地点,場所,المكان,מקום
+text.province,Province,Provincia,Província,Probintzia,Provinz,Province,Província,İl,Провинция,Tỉnh,省,県,محافظة,מחוז
+text.rank_with_the_active_filters,Rank with the active filters,Ordenar con los filtros activos,Posició amb els filtres actius,Iragazki aktiboekin duen postua,Rang mit den aktiven Filtern,Rang avec les filtres actifs,Posição com os filtros ativos,Etkin filtrelerle sıra,Место с учётом активных фильтров,Hạng với các bộ lọc đang bật,应用当前筛选的排名,有効なフィルターでの順位,الترتيب مع المرشحات الفعالة,דירוג עם המסננים הפעילים
+text.services_probably_missing,Services probably missing,Probablemente faltan servicios,Probablement hi falten serveis,Ziurrenik zerbitzuak falta dira,Wahrscheinlich fehlen Verbindungen,Des services manquent probablement,Provavelmente faltam serviços,Muhtemelen eksik hizmet var,"Вероятно, не все маршруты учтены",Có thể thiếu dịch vụ,可能缺少部分线路,運行データが欠けている可能性,خدمات ناقصة على الأرجح,כנראה חסרים שירותים
+text.state,State,regionales,regionals,erregionalak,Landeswahl,régionales,regionais,eyalet,региональные,cấp bang,州/地区选举,州選挙,إقليمية,אזוריות
+text.higher_than,Higher than,Mayor que,Més alt que,Baino handiagoa,Höher als,Plus élevé que,Superior a,Şundan yüksek,Выше чем,Cao hơn,高于,より高い,أعلى من,גבוה מ
+text.in_view,in view,a la vista,a la vista,ikusgai,im Ausschnitt,à l’écran,à vista,görünümde,на экране,đang hiển thị,当前视图,表示中,ضمن العرض,בתצוגה
