@@ -167,7 +167,7 @@ def style_controls(
       <label id="circleScaleRow" style="display:block;margin-top:6px;">Circle size <span id="circleScaleValue">100%</span><br>
         <input type="range" id="circleScaleSlider" min="30" max="300" value="100" style="width:100%;">
       </label>
-      <label style="display:block;margin-top:6px;">Hex/circle/census opacity <span id="shapeOpacityValue">75%</span><br>
+      <label style="display:block;margin-top:6px;">Opacity <span id="shapeOpacityValue">75%</span><br>
         <input type="range" id="shapeOpacitySlider" min="0" max="100" value="75" style="width:100%;">
       </label>
       <label style="display:block;margin-top:6px;">Opacity by<br>

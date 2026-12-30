@@ -7,7 +7,7 @@ import os
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Any, Iterable, List, Tuple
+from typing import Any, Iterable, List, Optional, Tuple
 
 import geopandas as gpd
 import pandas as pd
@@ -163,14 +163,38 @@ def _tile_chunk(src: str, dst: str, level_name: str, min_zoom: int, max_zoom: in
     return dst
 
 
-def _tile_chunks(gdf: gpd.GeoDataFrame, chunk_keys: Any, level_name: str, level_dir: Path, tiles_dir: Path, min_zoom: int, max_zoom: int) -> List[tuple]:
+def _rows_of(gdf: gpd.GeoDataFrame, extra: Optional[gpd.GeoDataFrame], idx: np.ndarray) -> gpd.GeoDataFrame:
+    """Rows by position in the level followed by ``extra``."""
+    if extra is None:
+        return gdf.iloc[idx].reset_index(drop=True)
+    mine, more = gdf.iloc[idx[idx < len(gdf)]], extra.iloc[idx[idx >= len(gdf)] - len(gdf)]
+    return _joined(mine, more)
+
+
+def _like(extra: gpd.GeoDataFrame, gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """``extra`` in the CRS and with the geometry name of ``gdf``."""
+    name = gdf.geometry.name
+    extra = extra.to_crs(gdf.crs)
+    return extra if extra.geometry.name == name else extra.rename_geometry(name)
+
+
+def _joined(gdf: gpd.GeoDataFrame, extra: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Both frames with the columns of the first; a column ``extra`` lacks has no value."""
+    more = extra.reindex(columns=gdf.columns)
+    lacking = [c for c in gdf.columns if c not in extra.columns]
+    more = more.astype({c: gdf[c].dtype if gdf[c].dtype.kind == "f" else object for c in lacking})
+    return gpd.GeoDataFrame(pd.concat([gdf, more], ignore_index=True), geometry=gdf.geometry.name, crs=gdf.crs)
+
+
+def _tile_chunks(gdf: gpd.GeoDataFrame, chunk_keys: Any, level_name: str, level_dir: Path, tiles_dir: Path, min_zoom: int, max_zoom: int,
+                 extra: Optional[gpd.GeoDataFrame] = None) -> List[tuple]:
     """Tiles each chunk in worker processes (``GEOHIERARCHY_TILE_WORKERS``); returns the jobs."""
     jobs: List[tuple] = []
     tmp_dir = Path(tempfile.mkdtemp(prefix=f"chunks_{level_name}_", dir=str(tiles_dir)))
     try:
         for chunk_key, idx in chunk_keys.groupby(chunk_keys).groups.items():
             src = tmp_dir / f"{chunk_key}.parquet"
-            gdf.iloc[list(idx)].to_parquet(src)
+            _rows_of(gdf, extra, np.asarray(idx)).to_parquet(src)
             jobs.append((str(src), str(level_dir / f"chunk_{chunk_key}.pmtiles"), level_name, int(min_zoom), int(max_zoom)))
         workers = int(os.environ.get("GEOHIERARCHY_TILE_WORKERS", max(1, min((os.cpu_count() or 2) - 2, 12))))
         if workers <= 1 or len(jobs) < 4:
@@ -211,6 +235,7 @@ def _write_level_tiles_chunked(
     max_zoom: int,
     use_xyz: bool = False,
     extract_xyz_from_pmtiles: bool = True,
+    extra: Optional[gpd.GeoDataFrame] = None,
 ) -> List[Path]:
     """Tiles a level over ``H3_CHUNK_ROW_THRESHOLD`` rows as ``{level_name}/chunk_{key}.pmtiles``.
 
@@ -234,11 +259,16 @@ def _write_level_tiles_chunked(
     stale_single_file = tiles_dir / f"{level_name}.pmtiles"
     stale_single_file.unlink(missing_ok=True)
 
-    chunk_keys = _adaptive_h3_chunk_keys(gdf)
+    keyed = gdf
+    if extra is not None:
+        cols = [c for c in ("h3_cell", gdf.geometry.name) if c in gdf.columns]
+        keyed = _joined(gdf[cols], extra[cols])
+    chunk_keys = _adaptive_h3_chunk_keys(keyed)
+    del keyed
     gdf = gdf.reset_index(drop=True)
     chunk_keys = chunk_keys.reset_index(drop=True)
 
-    jobs = _tile_chunks(gdf, chunk_keys, level_name, level_dir, tiles_dir, min_zoom, max_zoom)
+    jobs = _tile_chunks(gdf, chunk_keys, level_name, level_dir, tiles_dir, min_zoom, max_zoom, extra)
     pmtiles_paths: List[Path] = [Path(j[1]) for j in jobs]
 
     del gdf
@@ -248,6 +278,23 @@ def _write_level_tiles_chunked(
         return _chunks_to_xyz(pmtiles_paths, tiles_dir, level_name) + pmtiles_paths
 
     return pmtiles_paths
+
+
+def significant(values: np.ndarray, figures: int = 3) -> np.ndarray:
+    """Numbers rounded to a number of significant figures.
+
+    Args:
+        values: Numbers; missing ones stay missing.
+        figures: Figures kept.
+
+    Returns:
+        ``float32`` array.
+    """
+    a = np.asarray(values, dtype="float64")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        power = np.where((a == 0) | ~np.isfinite(a), 0, figures - 1 - np.floor(np.log10(np.abs(a))))
+    scale = 10.0 ** np.abs(power)
+    return np.where(power >= 0, np.round(a * scale) / scale, np.round(a / scale) * scale).astype("float32")
 
 
 def _trim_for_tiles(gdf: gpd.GeoDataFrame, id_col: str, property_cols: Iterable[str]) -> gpd.GeoDataFrame:
@@ -287,14 +334,13 @@ def _trim_for_tiles(gdf: gpd.GeoDataFrame, id_col: str, property_cols: Iterable[
     ]
     if float64_cols:
         gdf[float64_cols] = gdf[float64_cols].astype("float32")
-    # Drop the lowest 8 of float32's 23 mantissa bits (relative error < 3e-5, about 4.5 digits: far below what a map shows). The tile writer stores the value
-    # with all its bits, and the noise digits of a float32 made tiles compress poorly; with them zeroed the tiles gzip much better (smaller downloads).
-    f32_cols = [c for c in present_keep_cols if c != geom_col and gdf[c].dtype == "float32"]
-    for c in f32_cols:
-        a = gdf[c].to_numpy(dtype="float32", copy=True)
-        fin = a[np.isfinite(a)]
-        if fin.size and not np.all(fin == np.round(fin)):   # whole numbers (counts, codes) stay exact
-            gdf[c] = (a.view("uint32") & np.uint32(0xFFFFFF00)).view("float32")
+    # The digits a map does not show make tiles heavy and compress poorly; whole numbers (counts, codes) stay exact.
+    for c in present_keep_cols:
+        if c != geom_col and gdf[c].dtype == "float32":
+            a = gdf[c].to_numpy(dtype="float32", copy=True)
+            fin = a[np.isfinite(a)]
+            if fin.size and not np.all(fin == np.round(fin)):
+                gdf[c] = significant(a)
     return gdf
 
 
@@ -366,6 +412,7 @@ def write_level_tiles(
     buffer_frac: float = 0.02,
     use_xyz: bool = False,
     extract_xyz_from_pmtiles: bool = True,
+    extra: Optional[gpd.GeoDataFrame] = None,
 ) -> List[Path]:
     """Vector tiles (PMTiles) of one level.
 
@@ -380,6 +427,7 @@ def write_level_tiles(
         buffer_frac: Tile buffer (fallback tiler only).
         use_xyz: Also write the XYZ tree.
         extract_xyz_from_pmtiles: Set False to skip that tree.
+        extra: More rows with the id, the geometry and some of the columns, joined chunk by chunk to save memory.
 
     Returns:
         Written paths: ``{level_name}.pmtiles`` or the chunk files, after the XYZ folder if asked.
@@ -398,8 +446,16 @@ def write_level_tiles(
             gdf = gdf.to_crs(4326)
 
         gdf = _trim_for_tiles(gdf, id_col, property_cols)
+        if extra is not None and len(extra):
+            extra = _trim_for_tiles(_like(extra, gdf), id_col, property_cols)
+            whole = [c for c in gdf.columns if c not in extra.columns and gdf[c].dtype.kind in "iu"]
+            gdf = gdf.astype({c: "float32" for c in whole})   # a whole number cannot be missing
+            if len(gdf) + len(extra) <= H3_CHUNK_ROW_THRESHOLD:
+                gdf, extra = _joined(gdf, extra), None
+        else:
+            extra = None
 
-        if len(gdf) > H3_CHUNK_ROW_THRESHOLD:
+        if extra is not None or len(gdf) > H3_CHUNK_ROW_THRESHOLD:
             return _write_level_tiles_chunked(
                 gdf,
                 level_name,
@@ -408,6 +464,7 @@ def write_level_tiles(
                 max_zoom,
                 use_xyz=use_xyz,
                 extract_xyz_from_pmtiles=extract_xyz_from_pmtiles,
+                extra=extra,
             )
 
         return _write_single(gdf, level_name, tiles_dir, min_zoom, max_zoom, use_xyz and extract_xyz_from_pmtiles)
@@ -416,6 +473,8 @@ def write_level_tiles(
     # This maintains backward compatibility
     from .zoom_tiles import write_level_tiles as write_level_tiles_slow
 
+    if extra is not None and len(extra):
+        gdf = _joined(gdf, _like(extra, gdf))
     return write_level_tiles_slow(
         gdf,
         level_name,

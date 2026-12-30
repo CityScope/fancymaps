@@ -62,8 +62,10 @@
       Object.keys(langs).map((c) => '<div data-lang="' + c + '">' + F.util.esc(langs[c]) + '</div>').join(''));
     const btn = F.bar.add({ role: 'lang', title: langs[lang], emoji: '🌐', click: () => {
       const r = btn.getBoundingClientRect();
+      const low = r.top > root.innerHeight / 2;   // a bar at the bottom opens its menu upwards
       menu.style.left = r.left + 'px';
-      menu.style.top = r.bottom + 6 + 'px';
+      menu.style.top = low ? 'auto' : r.bottom + 6 + 'px';
+      menu.style.bottom = low ? root.innerHeight - r.top + 8 + 'px' : 'auto';
       menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
     } });
     btn.setAttribute('translate', 'no');

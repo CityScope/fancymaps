@@ -128,6 +128,7 @@
       order.forEach(function(i) {
         var opt = sel.options[i];
         if (hasNone && i === 0) return;
+        if (opt.hidden && i !== sel.selectedIndex) return;   // filtered out by the page
         if (isCol && window.__colVisible && i !== sel.selectedIndex && !window.__colVisible(opt.value, sel.id) && opt.value !== 'none') return;
         var item = document.createElement('div');
         item.className = '__csel-item' + (i === sel.selectedIndex ? ' __csel-sel' : '');

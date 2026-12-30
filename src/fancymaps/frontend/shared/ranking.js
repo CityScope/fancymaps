@@ -110,7 +110,7 @@
     return best;
   }
 //__PART 2
-  var fmtBig = function(v) { var a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(2) + 'G' : a >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : a >= 1e4 ? (v / 1e3).toFixed(0) + 'k' : a >= 100 ? v.toFixed(0) : v.toFixed(1); };
+  var fmtBig = function(v) { var a = Math.abs(v); return a >= 1e9 ? +(v / 1e9).toPrecision(3) + 'G' : a >= 1e6 ? +(v / 1e6).toPrecision(3) + 'M' : a >= 1e4 ? +(v / 1e3).toPrecision(3) + 'k' : a >= 100 ? String(+v.toPrecision(3)) : v.toFixed(1); };
 //__PART 3
       var byScore = function(a, b) { return (b[key] - a[key]) || String(a.name).localeCompare(String(b.name)); };
       var rankIt = function(list, f) { __rankNumbers(list, sc, function(r, n) { r[f] = n; }); };

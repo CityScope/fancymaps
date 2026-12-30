@@ -115,6 +115,8 @@
 
   /* ---- percentile scopes of the map ---- */
   /** Percentiles among the drawn features (of source layer `sl`, or all) that have the column; `id(feature)` tells them apart. */
+  /** The plural of the name of a level. */
+  K.plural = function (name) { return /[^aeiou]y$/.test(name) ? name.replace(/y$/, 'ies') : name + (/(s|x|sh|ch)$/.test(name) ? 'es' : 's'); };
   K.viewScope = function (map, sl, name, o) {
     o = o || {};
     var feats;
@@ -136,7 +138,13 @@
   K.highlight = function (map, cell, geometry, o) {
     if (!map) return;
     o = o || {};
-    var id = o.id || '__cell_highlight', data = {type: 'FeatureCollection', features: []};
+    var id = o.id || '__cell_highlight', data = {type: 'FeatureCollection', features: []}, paint = {'line-color': o.color || '#1f4e8c', 'line-width': o.width || 3, 'line-opacity': 0.95};
+    /* a polygon of vector tiles is outlined from its own tiles ({source, layer, key, value}): the geometry of a click ends at the tile's edge */
+    var t = o.tiles; if (map.getLayer(id + '_tiles')) map.removeLayer(id + '_tiles');
+    if (t && t.value != null) {
+      map.addLayer({id: id + '_tiles', type: 'line', source: t.source, 'source-layer': t.layer, filter: ['==', ['to-string', ['get', t.key]], String(t.value)], paint: paint, layout: {'line-join': 'round'}});
+      cell = geometry = null;
+    }
     if (geometry) {
       data.features.push({type: 'Feature', geometry: geometry, properties: {}});
     } else if (cell) {
@@ -148,7 +156,7 @@
       if (!cell && !geometry) return;
       map.addSource(id, {type: 'geojson', data: data});
       map.addLayer({id: id + '_line', type: 'line', source: id,
-        paint: {'line-color': o.color || '#1f4e8c', 'line-width': o.width || 3, 'line-opacity': 0.95}, layout: {'line-join': 'round'}});
+        paint: paint, layout: {'line-join': 'round'}});
     } else {
       map.getSource(id).setData(data);
     }

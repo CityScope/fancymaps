@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const F = root.FancyMaps = root.FancyMaps || {};
-  const PEOPLE = /(^|_)(density|population|pop|people|residents|jobs)(_|$)/, SHARES = /share|rate|per_capita|percent/;
+  const PEOPLE = /(^|_)(density|population|pop|people|residents|workplaces)(_|$)/, SHARES = /share|rate|per_capita|percent/;
   const HELD = ['local', 'gain', 'influence'];
 
   class Correlation extends F.Panel {

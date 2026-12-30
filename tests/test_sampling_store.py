@@ -51,13 +51,13 @@ def test_same_bytes_as_geohierarchy(tmp_path):
 def test_sample_table_keeps_means_and_totals():
     rng = np.random.default_rng(1)
     n = 5000
-    people, jobs = rng.gamma(2, 30, n), rng.gamma(1, 10, n)
+    people, workplaces = rng.gamma(2, 30, n), rng.gamma(1, 10, n)
     rent = 500 + 2 * people + rng.normal(0, 50, n)
-    t = S.sample_table({"people": people, "jobs": jobs, "rent": rent}, "people", counts=["jobs"], rows=800)
+    t = S.sample_table({"people": people, "workplaces": workplaces, "rent": rent}, "people", counts=["workplaces"], rows=800)
     w = S.decode(t["columns"]["people"]).astype(float)
     assert t["n"] <= 800 and t["cells"] == n
     assert w.sum() == pytest.approx(people.sum(), rel=1e-4)
-    assert S.decode(t["columns"]["jobs"]).sum() == pytest.approx(jobs.sum(), rel=1e-4)
+    assert S.decode(t["columns"]["workplaces"]).sum() == pytest.approx(workplaces.sum(), rel=1e-4)
     assert np.average(S.decode(t["columns"]["rent"]), weights=w) == pytest.approx(np.average(rent, weights=people), rel=2e-3)
 
 

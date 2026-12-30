@@ -3,7 +3,7 @@ name = "fancymaps"
 version = "0.1.0"
 description = "Interactive maps of any spatial data: layers, colour by, panels, controls, 3D."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11.5"
 license = "EUPL-1.2"
 authors = [{ name = "Miguel Ureña Pliego" }]
 dependencies = [

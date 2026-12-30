@@ -297,3 +297,27 @@ def test_maplibre_registers_one_source_per_chunk(tmp_path, monkeypatch):
     assert html.count('"source-layer": "biglevel"') == len(chunk_files)
     # The recolor API's level -> source-id map lists every chunk source.
     assert '"biglevel": [' in html or '"biglevel":[' in html
+
+
+def test_extra_rows_give_the_tiles_of_the_joined_level(tmp_path, monkeypatch):
+    """Rows joined chunk by chunk write the same files as the whole level joined before."""
+    import pandas as pd
+    from shapely.geometry import Polygon
+
+    cells = sorted(h3.grid_disk(h3.latlng_to_cell(42.5, 1.5, 8), 30))
+    whole = gpd.GeoDataFrame({"h3_cell": cells}, geometry=[Polygon([(x, y) for y, x in h3.cell_to_boundary(c)]) for c in cells], crs=4326)
+    whole["score"] = np.arange(len(cells), dtype="float32") / 7
+    whole["people"] = np.arange(len(cells)) % 5
+    whole["use"] = "a"
+    n = len(cells) // 3
+    level, extra = whole.iloc[:n], whole.iloc[n:][["h3_cell", "score", "geometry"]]
+    joined = pd.concat([level, extra], ignore_index=True)
+    args = dict(min_zoom=5, max_zoom=9, id_col="h3_cell", property_cols=["score", "people", "use"])
+    monkeypatch.setenv("GEOHIERARCHY_TILE_WORKERS", "1")
+    for limit in (400, 10**6):
+        monkeypatch.setattr(tiles_mod, "H3_CHUNK_ROW_THRESHOLD", limit)
+        a = write_level_tiles(joined, "l", str(tmp_path / f"a{limit}"), **args)
+        b = write_level_tiles(level, "l", str(tmp_path / f"b{limit}"), extra=extra, **args)
+        files = [[p for p in out if p.suffix == ".pmtiles"] for out in (a, b)]
+        assert [p.name for p in files[0]] == [p.name for p in files[1]]
+        assert all(p.read_bytes() == q.read_bytes() for p, q in zip(*files))

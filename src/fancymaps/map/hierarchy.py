@@ -63,6 +63,8 @@ class HierarchyMap:
         # level name -> callable(level_name, id_col, property_cols, min_zoom, max_zoom, tiles_dir) that writes
         # `<tiles_dir>/<level>/chunk_*.pmtiles` itself (see `build`); such levels are not tiled in-process.
         self.external_tile_writers: Dict[str, Any] = {}
+        # level name -> frame with the id, geometry and a few columns: rows only the tiles have, joined chunk by chunk to save memory
+        self.extra_rows: Dict[str, Any] = {}
         self._layers: Dict[str, MapLayer] = {name: MapLayer() for name in self.levels}
         self._manual_resolutions: Dict[str, Any] = {}
         if resolutions:
@@ -218,6 +220,7 @@ class HierarchyMap:
             buffer_frac=buffer_frac,
             use_xyz=self.extract_xyz,
             extract_xyz_from_pmtiles=self.extract_xyz,
+            extra=self.extra_rows.pop(name, None),
         )
         self._built_tiles.extend(result)
         del gdf

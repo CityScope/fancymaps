@@ -94,6 +94,7 @@ extra:
       Maps: [map, layers, style, panels]
       Data and tiles: [sampling, tiles, basemap]
       Notebook and export: [aoi, export, i18n, templates]
+      Page tests: [testing]
 
 plugins:
   - search

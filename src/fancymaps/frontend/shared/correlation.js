@@ -139,4 +139,4 @@ function __r2Summary(d, d2, sides, r2Line) {
   return '<div style="margin:4px 0 8px;">' + (d2 ? [d, d2].map(function(x, i) { return '<div style="display:flex;justify-content:space-between;gap:10px;margin:3px 0;">' + __swatch(i, sides[i]) + '<span style="white-space:nowrap;">' + r2Line(x) + '</span></div>'; }).join('') : r2Line(d)) + '</div>';
 }
 //__PART 8
-window.__corPopColumn = function(name) { var s = String(name || ''); return !/share|rate|per_capita|percent/.test(s) && /(^|_)(density|population|pop|people|residents|jobs)(_|$)/.test(s); };   // a column that counts people or jobs, or their density
+window.__corPopColumn = function(name) { var s = String(name || ''); return !/share|rate|per_capita|percent/.test(s) && /(^|_)(density|population|pop|people|residents|workplaces)(_|$)/.test(s); };   // a column that counts people or workplaces, or their density

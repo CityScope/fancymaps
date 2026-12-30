@@ -50,3 +50,6 @@ api_keys.json
 *.local.md
 /local/
 .claude/
+
+# Outputs of the example notebooks: release docs-outputs (tools/docs_outputs.py)
+*_result.html

@@ -5,7 +5,7 @@
 """
 from __future__ import annotations
 
-from typing import Any, Union
+from typing import Any, Optional, Union
 
 import tempfile
 from pathlib import Path
@@ -19,10 +19,12 @@ INFO_COLUMNS = {"use_class": "text", "built_area_m2": "int", "floors_above": "in
 DEFAULT_HEIGHT_M = 6.0   # a footprint without a height (floors x 3 m would be better when known)
 
 
-def building_table(buildings: gpd.GeoDataFrame, res: int = 11, min_height_m: float = 3.0, simplify_m: float = 0.8, min_area_m2: float = 12.0) -> gpd.GeoDataFrame:
+def building_table(buildings: gpd.GeoDataFrame, res: int = 11, min_height_m: float = 3.0, simplify_m: float = 0.8, min_area_m2: float = 12.0,
+                   cell_values: Optional[pd.DataFrame] = None) -> gpd.GeoDataFrame:
     """`bid`, `height_m` (whole metres, filled, at least `min_height_m`), `h3_<res>` (the cell of the footprint's representative point) and
     `geometry` (4326), light: footprints are simplified to `simplify_m` (a building's outline needs no finer detail than that on a map), reduced
-    to their outer ring (courtyards are not drawn), and those under `min_area_m2` (sheds, GBA noise) dropped."""
+    to their outer ring (courtyards are not drawn), and those under `min_area_m2` (sheds, GBA noise) dropped.
+    `cell_values`: numeric columns indexed by cell of `res`, copied onto the buildings of each cell."""
     import h3
 
     b = buildings[buildings.geometry.notna() & ~buildings.geometry.is_empty].reset_index(drop=True)
@@ -52,6 +54,9 @@ def building_table(buildings: gpd.GeoDataFrame, res: int = 11, min_height_m: flo
                 x = pd.to_numeric(v, errors="coerce")
                 if x.notna().any():
                     cols[c] = np.round(x.to_numpy(), 1 if kind == "float" else 0)
+    if cell_values is not None:
+        own = cell_values.reindex(cells)
+        cols.update({c: np.round(own[c].to_numpy(float), 1) for c in own.columns})
     return gpd.GeoDataFrame(cols, geometry=b.geometry.to_numpy(), crs=4326)
 
 
@@ -72,16 +77,22 @@ def grouped_table(table: gpd.GeoDataFrame, res: int = 11, group_res: int = 10) -
     g = t.groupby("key").agg(minx=("minx", "min"), miny=("miny", "min"), maxx=("maxx", "max"), maxy=("maxy", "max"), area=("area", "sum"), ha=("ha", "sum"), n=("area", "size"))
     out = pd.DataFrame({"bid": np.arange(1, len(g) + 1, dtype=np.int64), "height_m": np.round(g["ha"] / g["area"].where(g["area"] > 0, 1)).astype(np.int16).to_numpy(),
                         col: big.reindex(g.index).to_numpy(), "area_m2": np.round(g["area"]).astype(np.int64).to_numpy(), "n": g["n"].astype(np.int32).to_numpy()})
+    extra = [c for c in table.columns if c not in ("bid", "height_m", "area_m2", col, "geometry", *INFO_COLUMNS)]
+    if extra:   # the cell values of the largest building
+        largest = table.assign(key=key).sort_values("area_m2", ascending=False).drop_duplicates("key").set_index("key")
+        for c in extra:
+            out[c] = largest[c].reindex(g.index).to_numpy()
     geoms = [box(a, b_, c, d) for a, b_, c, d in zip(g.minx, g.miny, g.maxx, g.maxy)]
     return gpd.GeoDataFrame(out, geometry=geoms, crs=4326)
 
 
-def write_building_tiles(buildings: gpd.GeoDataFrame, out_dir: Union[str, Path], res: int = 11, min_zoom: int = 14, max_zoom: int = 15, group_zooms: tuple = (12, 13)) -> Path:
+def write_building_tiles(buildings: gpd.GeoDataFrame, out_dir: Union[str, Path], res: int = 11, min_zoom: int = 14, max_zoom: int = 15, group_zooms: tuple = (12, 13),
+                         cell_values: Optional[pd.DataFrame] = None) -> Path:
     """Write `<out_dir>/buildings.pmtiles` from footprints (`geometry`, `height_m`) and, for the zooms in `group_zooms` (None: no file), `<out_dir>/buildings_lo.pmtiles`
     (layer `buildings_lo`: the footprints grouped in rectangles, see `grouped_table`); returns the path of the first."""
     from .pmtiles import generate_pmtiles_from_geoparquet
 
-    t = building_table(buildings, res)
+    t = building_table(buildings, res, cell_values=cell_values)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as d:

@@ -88,7 +88,7 @@ def check(package: str, others: Sequence[str] = ()) -> Dict[str, list]:
     called, quoted, built = _strings(root)
     prefixes = {k.split(".")[0] for k in known}
     shaped = {s for s in quoted if re.fullmatch(r"[a-z][a-z0-9]*\.[a-z0-9_]+", s) and s.split(".")[0] in prefixes
-              and not s.endswith((".js", ".csv", ".json", ".py"))}
+              and not s.endswith((".js", ".csv", ".json", ".py", ".html"))}
     holes = lambda text: sorted(re.findall(r"\{\w+\}", text))   # noqa: E731
     english = {row.get("en") for row in known.values()}
     literal = [(p.name, s) for p in _sources(root, "*.js") if p.name not in SKIP for s in sorted(literals(p.read_text(encoding="utf-8")))

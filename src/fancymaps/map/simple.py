@@ -137,7 +137,7 @@ class Map:
             HTML.
         """
         panels = self._panels()
-        files = list(dict.fromkeys([*(f for p in panels for f in p.scripts()), *PAGE_FILES]))
+        files = list(dict.fromkeys([*(f for p in panels for f in p.scripts()), "core.js", *PAGE_FILES]))
         scripts = [script()] + [(FRONTEND / f).read_text(encoding="utf-8") for f in files] + [_js_file("simple_map.js")]
         custom = "".join(f"window.__popups[{_json(layer.name)}]={layer.popup_js};" for layer in self.layers if layer.popup_js)
         if custom:

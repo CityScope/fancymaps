@@ -45,6 +45,11 @@ def test_legend_without_controls_and_default_centre():
     assert config(fm.Map().to_html())["center"] == [-71.11, 42.375]
 
 
+def test_a_page_without_panels_has_the_events_it_uses():
+    page = fm.Map().to_html()
+    assert page.index("F.on = F.on ||") < page.index("F.on('basemap'")
+
+
 def test_hierarchy_level_and_errors():
     from geohierarchy.aggregation import Sum
     from geohierarchy.core import GeoHierarchy

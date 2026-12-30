@@ -17,6 +17,24 @@
   };
 
   /**
+   * Round bin edges near the 2, 20, 40, 60, 80 and 98 % quantiles of sorted numbers: multiples of 1, 2 or 5 times a power of ten;
+   * for very uneven positive values 1, 1.5, 2, 3, 5, 7 times a power of ten. Edges that fall together become one.
+   */
+  C.roundEdges = (sorted) => {
+    const last = sorted.length - 1, at = (q) => { const x = q * last, i = Math.floor(x); return sorted[i] + (sorted[Math.min(i + 1, last)] - sorted[i]) * (x - i); };
+    const q = [0.02, 0.2, 0.4, 0.6, 0.8, 0.98].map(at), lo = q[0], hi = q[5], clean = (v) => +v.toPrecision(12);
+    if (!(hi > lo)) return [clean(+lo.toPrecision(2))];
+    const step = (span) => { const m = Math.pow(10, Math.floor(Math.log10(span))); return clean([1, 2, 5, 10].find((k) => k * m >= span * (1 - 1e-9)) * m); };
+    const near = (v) => { if (v <= 0) return 0; const m = Math.pow(10, Math.floor(Math.log10(v))); return clean(m * [1, 1.5, 2, 3, 5, 7, 10].reduce((a, k) => (Math.abs(k * m - v) < Math.abs(a * m - v) ? k : a), 1)); };
+    let edges, s = step((hi - lo) / 12);
+    if (lo >= 0 && hi > 20 * Math.max(at(0.3), 1e-12)) edges = q.map(near);
+    else edges = q.map((v, i) => clean((i === 0 ? Math.floor(v / s + 1e-9) : i === 5 ? Math.ceil(v / s - 1e-9) : Math.round(v / s)) * s));
+    edges = [...new Set(edges)];
+    if (edges.length < 4) { s = step((hi - lo) / 4); edges = []; for (let k = Math.floor(lo / s + 1e-9); (k - 1) * s < hi - s * 1e-9; k++) edges.push(clean(k * s)); }
+    return edges;
+  };
+
+  /**
    * A scale of a column spec {key, domain?: [lo, hi], ramp?, categories?: {value: colour}|string[]}.
    * The domain defaults to the 2nd and 98th percentile of the values.
    */

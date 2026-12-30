@@ -1,5 +1,5 @@
 //__PART 0
-/* The one control bar of a map, at the top left: zoom, north, then the page's own buttons. Safe to load twice. */
+/* The one control bar of a map, a row at the bottom beside the statistics button (at the top on a phone): zoom, north, then the page's own buttons. Safe to load twice. */
 (function (root) {
   'use strict';
   const F = root.FancyMaps = root.FancyMaps || {}, doc = root.document;
@@ -11,7 +11,10 @@
     MAP + ' .fm-bar-btn,' + LEAFLET + ' .fm-bar-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;cursor:pointer;color:#222;font:600 12px sans-serif}' +
     LEAFLET + ' .fm-bar-btn{width:30px;height:30px;border:0;background:#fff}' + MAP + ' .fm-bar-btn.on,' + LEAFLET + ' .fm-bar-btn.on{background:#3a6ea8;color:#fff}' +
     '.fm-bar{position:absolute;top:10px;left:10px}.fm-bar>div{background:#fff;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.1);overflow:hidden}.fm-bar .fm-bar-btn{width:29px;height:29px;border:0;background:#fff}' +
-    '.fm-emoji{font-size:16px;line-height:1}';
+    '.fm-emoji{font-size:16px;line-height:1}' +
+    ['.maplibregl-ctrl-top-left', '.leaflet-top.leaflet-left'].map((c) => 'html:not(.fm-phone):not(.ptlos-mobile) ' + c +
+      '{top:auto;bottom:12px;left:10px}html:not(.fm-phone):not(.ptlos-mobile):has(.fm-stats-window) ' + c + '{left:56px}').join('') +
+    'html:not(.fm-phone):not(.ptlos-mobile) :is(.maplibregl-ctrl-top-left,.leaflet-top.leaflet-left)>*{margin:0}';
   const style = () => {
     if (doc.getElementById('fm-bar-style')) return;
     const node = doc.createElement('style');
