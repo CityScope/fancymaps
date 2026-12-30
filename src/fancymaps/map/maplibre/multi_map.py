@@ -7,7 +7,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, TYPE_CHECKING,
 
 from ..popup import with_popup_script
 from ...basemap.maplibre import (
-    BASEMAP_STYLES,
+    BASEMAP_STYLES,  # noqa: F401
     DEFAULT_BASEMAP,
     MAPLIBRE_CDN,
     MAPLIBRE_CSS_CDN,

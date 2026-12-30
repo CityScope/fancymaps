@@ -53,3 +53,6 @@ api_keys.json
 
 # Outputs of the example notebooks: release docs-outputs (tools/docs_outputs.py)
 *_result.html
+
+# Examples: one folder each. Downloads and results stay in its data/.
+examples/*/data/*

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, Optional, Sequence, Union
+from typing import Any, Optional, Sequence, Union
 
 try:
     from freestiler import (
         freestile,
         freestile_file,
         freestile_query,
-        freestile_h3,
+        freestile_h3,  # noqa: F401
     )
 
     HAS_FREESTILER = True

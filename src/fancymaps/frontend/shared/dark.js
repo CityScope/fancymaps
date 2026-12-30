@@ -5,7 +5,7 @@
   const F = root.FancyMaps = root.FancyMaps || {}, doc = root.document, STORE = 'fancymaps_dark';
   if (F.dark) return;
   const at = (list) => list.map((s) => 'html.mapdark ' + s).join(',');
-  const PANELS = ['.fm-stats-window', '.fm-controls-box', '.fm-legend-box', '.fm-menu', '.fm-sheet', '#layer-switcher', '.maplibregl-popup-content', '.leaflet-control-layers', '.leaflet-popup-content-wrapper', '.hierarchy-legends'];
+  const PANELS = ['.fm-stats-window', '.fm-controls-box', '.fm-legend-box', '.fm-menu', '.fm-sheet', '.fm-window', '#layer-switcher', '.maplibregl-popup-content', '.leaflet-control-layers', '.leaflet-popup-content-wrapper', '.hierarchy-legends'];
   const ICONS = ['.maplibregl-ctrl-group', '.maplibregl-ctrl-attrib', '.leaflet-bar', '.leaflet-control-attribution', '.leaflet-control-scale'];
   // greys written in the panels' own styles; the colours of the data stay
   const TEXT = '#111 #222 #333 #444 #456 #555 #666 #667 #777 #778 #888 #889 #99a #1f2933'.split(' '), PAPER = '#fff #fafbfc #f9fafb #f6f7f9 #f5f6f8 #f2f5f9 #f4f4f4'.split(' '), TRACK = '#eef1f4 #e8ecf1 #e9edf2 #e8ebef #e3e7ec #eef3fa'.split(' ');

@@ -343,7 +343,7 @@
       subtitle: cfg.subtitle_column && row[cfg.subtitle_column] != null ? row[cfg.subtitle_column] : (cfg.subtitle || ''),
       keys: shown.filter(function (k) { return row[k] != null && k !== cfg.title_column && k !== cfg.subtitle_column; }),
       label: function (k) { return (cfg.labels || {})[k] || String(k).replace(/_/g, ' '); },
-      value: function (k) { var v = row[k]; return typeof v === 'number' || v == null ? K.number(v, k) : K.esc(v); },
+      value: function (k) { var v = row[k], pairs = F.util && F.util.shares && F.util.shares(v); return pairs ? F.util.bars(pairs) : typeof v === 'number' || v == null ? K.number(v, k) : K.esc(v); },
       rank: function (k) { var v = row[k]; return typeof v === 'number' ? rankIn(scopes, k, v) : null; },
       text: function (key, values) { var v = values ? Object.assign({}, values) : {}; if (v.p != null) v.p = Math.round(v.p); return fill(cfg.texts[key], v); }};
     return c;

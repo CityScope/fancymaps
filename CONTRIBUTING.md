@@ -16,8 +16,9 @@ Design: [docs/DESIGN.md](docs/DESIGN.md).
 
 | Folder or file | What |
 |---|---|
-| `src/fancymaps/map/` | `Map` (`simple.py`), `Popup`, hierarchy and MapLibre pages |
-| `layers/` | `Polygons`, `Hexagons`, `Circles`, `Points`, `Lines`, `Buildings` |
+| `src/fancymaps/map/` | `Map` (`simple.py`, `controls_build.py`, `encode.py`), `Popup`, hierarchy and MapLibre pages |
+| `views.py`, `widgets.py` | `View`; notebook widgets |
+| `layers/` | `Polygons`, `Hexagons`, `Circles`, `Points`, `Lines`, `Buildings`, `Surface3D`, `Raster`, `Arrows` |
 | `panels/` | panel options and payloads |
 | `frontend/`, `frontend/shared/` | browser code; `shared/` is also used by other packages' pages |
 | `templates/` | page templates and their JavaScript |
@@ -25,7 +26,7 @@ Design: [docs/DESIGN.md](docs/DESIGN.md).
 | `i18n/` | `texts.csv` and its checks |
 | `aoi.py`, `export.py` | area picker, download |
 | `tests/` | pytest |
-| `examples/` | notebooks (default area: Cambridge, MA); git keeps them without outputs |
+| `examples/` | one folder per example, with its notebook, script and `data/`. Downloads and results go to `data/`, which git ignores. A private example has its own `.gitignore` with `*` |
 | `docs/` | guides, theory, `gen_api.py` (API pages) |
 | `tools/check_large_files.py` | large-file check |
 | `tools/docs_outputs.py` | outputs of the notebooks and result pages, kept in the release `docs-outputs` |
@@ -49,7 +50,7 @@ python3 tools/check_large_files.py --install     # as git pre-commit hook
 
 - Python prepares data and options; `frontend/` draws. A script in `frontend/shared/` has no texts and knows nothing of the page around it.
 - No explanatory sentences on maps; every graph has values or ticks; every colour has a legend.
-- OpenFreeMap basemaps only.
+- OpenFreeMap basemaps by default. `fancymaps.Map` shows other backgrounds only when the caller asks for them.
 
 <!-- shared standards: the same text in every repository -->
 
@@ -141,7 +142,7 @@ Markdown in `docs/`, built with Material for MkDocs.
 | `docs/guide/` | how to do one thing per page, with code that runs |
 | `docs/theory/` | formulas, meaning of each symbol, assumptions, defaults, references (`references.md`) |
 | API reference | written by `docs/gen_api.py` from the docstrings; never by hand |
-| `examples/*.ipynb` | Colab badge, install cell, **Area**, **Parameters**, one short text per step with its table or plot, map, download; runs by default in Cambridge, Massachusetts; run it before the upload of its outputs |
+| `examples/<name>/<name>.ipynb` | Colab badge, install cell, **Area**, **Parameters**, one short text per step with its table or plot, map, download; runs by default in Cambridge, Massachusetts; run it before the upload of its outputs |
 
 Git keeps the notebooks without outputs; the outputs and result pages are in the release `docs-outputs`, which the docs are built from.
 

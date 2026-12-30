@@ -3,7 +3,6 @@ import json
 import re
 
 import geopandas as gpd
-import pytest
 from shapely.geometry import Polygon
 
 from geohierarchy import GeoHierarchy

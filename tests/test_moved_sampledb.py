@@ -68,7 +68,6 @@ def test_error_limit_and_no_duplicate_rows(tmp_path, whole, bundle):
     assert all(l["error"] <= 1.0 for l in idx["levels"])
     # read the pieces back: every row once, per-level estimates within tolerance of all cells
     rows = {}
-    core = idx["groups"]["core"]
     for t, b, n in _pieces(idx):
         got = np.frombuffer(_group(tmp_path, idx, t, b, n, "core"), np.uint64, n)
         for i in got.tolist():
@@ -76,9 +75,7 @@ def test_error_limit_and_no_duplicate_rows(tmp_path, whole, bundle):
             rows[i] = int(b)
     pos = {int(v): i for i, v in enumerate(ids)}
     for j, (nm, unit) in enumerate(levels):
-        use = np.array([pos[i] for i, b in rows.items() if b <= j])
         w = np.zeros(len(ids))
-        wl = {}
         for t, b, n in _pieces(idx):
             if int(b) > j:
                 continue

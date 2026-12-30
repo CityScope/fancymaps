@@ -12,18 +12,20 @@ Dependencies only point down. fancymaps draws results computed by the caller (pl
 | Module | Purpose |
 |---|---|
 | `fancymaps.map` | `Map`: the object a user builds: `Map(center, basemap).add(layer).add(panel).save(path)`; also shows itself in a notebook |
-| `fancymaps.layers` | what is drawn: `Polygons`, `Hexagons`, `Circles`, `Buildings`, `Points`, `Lines`; each takes a table or a `geohierarchy.GeoHierarchy` and a `ColorBy` |
+| `fancymaps.views` | `View`: named sets of layers and settings |
+| `fancymaps.widgets` | notebook file picker and cluster matcher |
+| `fancymaps.layers` | what is drawn: `Polygons`, `Hexagons`, `Circles`, `Buildings`, `Points`, `Lines`, `Surface3D`, `Raster`, `Arrows`; each takes a table or a `geohierarchy.GeoHierarchy` and a `ColorBy` |
 | `fancymaps.style` | `ColorBy`, colour scales, breaks, legends |
 | `fancymaps.tiles` | vector tiles (PMTiles) of any layer, levels per zoom |
-| `fancymaps.basemap` | OpenFreeMap vector basemaps only (never Carto or OSM rasters) |
+| `fancymaps.basemap` | OpenFreeMap vector basemaps by default; satellite and tiles of the caller (`TileBasemap`) on request |
 | `fancymaps.sampling` | the stratified sample of cells the browser computes statistics on, and its packing by column |
-| `fancymaps.panels` | `StatsPanel`, `Correlation`, `Distribution`, `Ranking`, `Controls`, `Legend`: options and payloads in Python, drawing in the browser |
+| `fancymaps.panels` | `StatsPanel`, `Correlation`, `Distribution`, `Ranking`, `Controls`, `Legend`, `ColumnChart`, `Section`: options and payloads in Python, drawing in the browser |
 | `fancymaps.aoi` | notebook cells to choose an area: draw it, upload it, or search a place (geocoding from `geohierarchy.geocoding`), then edit or delete it |
 | `fancymaps.export` | the download of a process and its map as a zip |
 
 ## Browser modules (`fancymaps/frontend`)
 
-One file per topic, each a plain script that adds one name to `window.FancyMaps`: `map`, `basemap`, `layers`, `colorby`, `legend`, `controls`, `view3d`, `sample`, `stats`, `distribution`, `correlation`, `ranking`, `popup`, `i18n`.
+One file per topic, each a plain script that adds one name to `window.FancyMaps`: `map`, `basemap`, `layers`, `colorby`, `legend`, `controls`, `views`, `view3d`, `page` (`window.fancymap`), `window`, `column_chart`, `section`, `relief`, `below` (deck.gl), `decode`, `sample`, `stats`, `distribution`, `correlation`, `ranking`, `popup`, `i18n`.
 
 **Hooks.** `FancyMaps.sample.register(name, {inputs, compute, params})` adds a column computed in the browser from sampled columns; when a parameter changes, the column is computed again and every open panel and the colours follow. `FancyMaps.on(event, fn)` tells of `move`, `select`, `params`, `level`, `colorby`. A score of transit service is one such registered column; nothing about it is in this package.
 

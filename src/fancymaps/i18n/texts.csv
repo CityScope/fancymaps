@@ -86,3 +86,27 @@ text.in_view,in view,a la vista,a la vista,ikusgai,im Ausschnitt,à l’écran,�
 dark.on,Dark mode,Modo oscuro,Mode fosc,Modu iluna,Dunkelmodus,Mode sombre,Modo escuro,Koyu mod,Тёмный режим,Chế độ tối,深色模式,ダークモード,الوضع الداكن,מצב כהה
 dark.off,Light mode,Modo claro,Mode clar,Modu argia,Heller Modus,Mode clair,Modo claro,Açık mod,Светлый режим,Chế độ sáng,浅色模式,ライトモード,الوضع الفاتح,מצב בהיר
 symbols.size,Text and icon size,Tamaño de textos e iconos,Mida de textos i icones,Testuen eta ikonoen tamaina,Größe von Text und Symbolen,Taille des textes et icônes,Tamanho de textos e ícones,Metin ve simge boyutu,Размер текста и значков,Cỡ chữ và biểu tượng,文字和图标大小,文字とアイコンの大きさ,حجم النصوص والأيقونات,גודל טקסט וסמלים
+common.yes,Yes,Sí,Sí,Bai,Ja,Oui,Sim,Evet,Да,Có,是,はい,نعم,כן
+common.no,No,No,No,Ez,Nein,Non,Não,Hayır,Нет,Không,否,いいえ,لا,לא
+common.nodata,No data,Sin datos,Sense dades,Daturik ez,Keine Daten,Aucune donnée,Sem dados,Veri yok,Нет данных,Không có dữ liệu,无数据,データなし,لا توجد بيانات,אין נתונים
+controls.view,View,Vista,Vista,Ikuspegia,Ansicht,Vue,Vista,Görünüm,Вид,Chế độ xem,视图,ビュー,العرض,תצוגה
+controls.exaggeration,Terrain exaggeration,Exageración del terreno,Exageració del terreny,Lurraren puzketa,Geländeüberhöhung,Exagération du relief,Exagero do terreno,Arazi abartması,Преувеличение рельефа,Phóng đại địa hình,地形夸张,地形の強調,تضخيم التضاريس,הגזמת פני השטח
+controls.ground,Ground transparency,Transparencia del suelo,Transparència del sòl,Lurraren gardentasuna,Bodentransparenz,Transparence du sol,Transparência do solo,Zemin saydamlığı,Прозрачность грунта,Độ trong suốt mặt đất,地面透明度,地面の透明度,شفافية الأرض,שקיפות הקרקע
+controls.depthexaggeration,Depth exaggeration,Exageración de la profundidad,Exageració de la profunditat,Sakoneraren puzketa,Tiefenüberhöhung,Exagération de la profondeur,Exagero da profundidade,Derinlik abartması,Преувеличение глубины,Phóng đại độ sâu,深度夸张,深さの強調,تضخيم العمق,הגזמת העומק
+common.depth,Depth,Profundidad,Profunditat,Sakonera,Tiefe,Profondeur,Profundidade,Derinlik,Глубина,Độ sâu,深度,深さ,العمق,עומק
+chart.title,Chart,Gráfico,Gràfic,Grafikoa,Diagramm,Graphique,Gráfico,Grafik,Диаграмма,Biểu đồ,图表,グラフ,رسم بياني,תרשים
+chart.count,Count,Cantidad,Quantitat,Kopurua,Anzahl,Nombre,Contagem,Sayı,Количество,Số lượng,数量,件数,العدد,כמות
+chart.cumulative,Cumulative,Acumulado,Acumulat,Metatua,Kumulativ,Cumulé,Acumulado,Kümülatif,Накопленный,Tích lũy,累积,累積,تراكمي,מצטבר
+section.title,Section,Sección,Secció,Sekzioa,Schnitt,Coupe,Corte,Kesit,Разрез,Mặt cắt,剖面,断面,مقطع,חתך
+section.width,Width,Ancho,Amplada,Zabalera,Breite,Largeur,Largura,Genişlik,Ширина,Bề rộng,宽度,幅,العرض,רוחב
+section.distance,Distance,Distancia,Distància,Distantzia,Entfernung,Distance,Distância,Mesafe,Расстояние,Khoảng cách,距离,距離,المسافة,מרחק
+widget.path,File path,Ruta del archivo,Ruta del fitxer,Fitxategiaren bidea,Dateipfad,Chemin du fichier,Caminho do ficheiro,Dosya yolu,Путь к файлу,Đường dẫn tệp,文件路径,ファイルパス,مسار الملف,נתיב הקובץ
+aoi.reset,Reset,Restablecer,Restableix,Berrezarri,Zurücksetzen,Réinitialiser,Repor,Sıfırla,Сбросить,Đặt lại,重置,リセット,إعادة تعيين,איפוס
+controls.hillshade,Relief shading,Sombreado del relieve,Ombrejat del relleu,Erliebearen itzalak,Reliefschattierung,Ombrage du relief,Sombreamento do relevo,Kabartma gölgeleme,Отмывка рельефа,Đổ bóng địa hình,地形阴影,陰影起伏,تظليل التضاريس,הצללת תבליט
+basemap.satellite,Satellite,Satélite,Satèl·lit,Satelitea,Satellit,Satellite,Satélite,Uydu,Спутник,Vệ tinh,卫星图像,衛星画像,القمر الصناعي,לוויין
+basemap.bw,Black and white,Blanco y negro,Blanc i negre,Zuri-beltza,Schwarzweiß,Noir et blanc,Preto e branco,Siyah beyaz,Чёрно-белая,Đen trắng,黑白,白黒,أبيض وأسود,שחור לבן
+common.depthsea,Depth below sea level,Profundidad bajo el mar,Profunditat sota el mar,Itsas mailaren azpiko sakonera,Tiefe unter Meeresspiegel,Profondeur sous le niveau de la mer,Profundidade abaixo do mar,Deniz seviyesinin altında derinlik,Глубина ниже уровня моря,Độ sâu dưới mực nước biển,海平面以下深度,海面下の深さ,العمق تحت مستوى البحر,עומק מתחת לפני הים
+popup.allcolumns,All columns,Todas las columnas,Totes les columnes,Zutabe guztiak,Alle Spalten,Toutes les colonnes,Todas as colunas,Tüm sütunlar,Все столбцы,Tất cả các cột,所有列,すべての列,كل الأعمدة,כל העמודות
+widget.confirm,Confirm,Confirmar,Confirma,Berretsi,Bestätigen,Confirmer,Confirmar,Onayla,Подтвердить,Xác nhận,确认,確定,تأكيد,אישור
+widget.incomplete,Some choices are missing or repeated,Faltan opciones o están repetidas,Falten opcions o estan repetides,Aukera batzuk falta dira edo errepikatuta daude,Einige Angaben fehlen oder sind doppelt,Des choix manquent ou sont répétés,Faltam escolhas ou há repetidas,Bazı seçimler eksik veya yinelenmiş,Часть значений не выбрана или повторяется,Thiếu hoặc trùng một số lựa chọn,有些选项缺失或重复,未選択または重複があります,بعض الاختيارات ناقصة أو مكررة,חסרות בחירות או שיש כפילויות
+aoi.undo,Undo,Deshacer,Desfés,Desegin,Rückgängig,Annuler,Anular,Geri al,Отменить,Hoàn tác,撤销,元に戻す,تراجع,ביטול

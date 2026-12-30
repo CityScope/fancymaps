@@ -34,15 +34,28 @@
     return edges;
   };
 
+  /** A value as a category key: 'true', '1', the text itself. */
+  C.key = (v) => (v == null || v !== v ? null : String(v));
+  /** The colour of v on stops [[value, colour], ...] with increasing values. */
+  C.between = (stops, v) => {
+    let i = 1;
+    while (i < stops.length - 1 && v > stops[i][0]) i++;
+    const [a, ca] = stops[i - 1], [b, cb] = stops[i], t = Math.max(0, Math.min(1, (v - a) / (b - a || 1)));
+    return hex(rgb(ca).map((x, k) => x + (rgb(cb)[k] - x) * t));
+  };
+
   /**
-   * A scale of a column spec {key, domain?: [lo, hi], ramp?, categories?: {value: colour}|string[]}.
+   * A scale of a column spec {key, domain?: [lo, hi], ramp?, stops?, categories?: {value: colour}|string[], labels?, unit?, digits?, missing?}.
    * The domain defaults to the 2nd and 98th percentile of the values.
    */
   C.scale = (spec, values, weights) => {
+    const extra = {};
+    for (const k of ['unit', 'digits', 'labels', 'missing', 'limits', 'stops', 'worse']) if (spec[k] != null) extra[k] = spec[k];
+    const none = spec.missing;
     if (spec.categories) {
       const map = Array.isArray(spec.categories)
         ? Object.fromEntries(spec.categories.map((v, i) => [v, C.CATEGORICAL[i % C.CATEGORICAL.length]])) : spec.categories;
-      return { key: spec.key, categories: map, color: (v) => map[v] || '#999999' };
+      return { ...extra, key: spec.key, categories: map, color: (v) => map[C.key(v)] || none || '#999999' };
     }
     const ramp = spec.ramp || C.RDYLGN;
     let domain = spec.domain;
@@ -51,16 +64,17 @@
       domain = [edges[0], edges[1]];
     }
     const t = (v) => (v - domain[0]) / (domain[1] - domain[0] || 1);
-    return { key: spec.key, domain, ramp, t, color: (v) => (v == null || v !== v ? '#cccccc' : C.at(ramp, t(v))) };
+    return { ...extra, key: spec.key, domain, ramp, t,
+      color: (v) => (v == null || v !== v ? none || '#cccccc' : spec.stops ? C.between(spec.stops, v) : C.at(ramp, t(v))) };
   };
 
   /** A maplibre paint expression of the scale, reading a property or a feature state. */
   C.expression = (scale, read) => {
     const input = read || ['get', scale.key];
-    if (scale.categories) return ['match', input, ...Object.entries(scale.categories).flat(), '#999999'];
+    if (scale.categories) return ['match', ['to-string', input], ...Object.entries(scale.categories).flat(), scale.missing || '#999999'];
     const [lo, hi] = scale.domain, n = scale.ramp.length - 1;
-    const stops = scale.ramp.flatMap((c, i) => [lo + ((hi - lo || 1) * i) / n, c]);
-    return ['case', ['==', input, null], '#cccccc', ['interpolate', ['linear'], ['to-number', input], ...stops]];
+    const stops = scale.stops ? scale.stops.flat() : scale.ramp.flatMap((c, i) => [lo + ((hi - lo || 1) * i) / n, c]);
+    return ['case', ['==', input, null], scale.missing || '#cccccc', ['interpolate', ['linear'], ['to-number', input], ...stops]];
   };
   /** Opacity between `low` and `base` following a column (15th to 85th percentile), contrast 0..1. */
   C.opacity = (domain, read, base, contrast) => {
@@ -69,7 +83,7 @@
   };
   /** Colours the fill / circle / line layers of a map by the scale. */
   C.paint = (map, layers, scale) => {
-    const prop = { fill: 'fill-color', circle: 'circle-color', line: 'line-color', 'fill-extrusion': 'fill-extrusion-color' };
+    const prop = { fill: 'fill-color', circle: 'circle-color', line: 'line-color', symbol: 'icon-color', 'fill-extrusion': 'fill-extrusion-color' };
     for (const id of layers) {
       const layer = map.getLayer(id);
       if (layer && prop[layer.type]) map.setPaintProperty(id, prop[layer.type], C.expression(scale));

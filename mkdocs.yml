@@ -92,9 +92,9 @@ extra:
     frontend: src/fancymaps/frontend
     frontend_text: "All under `window.FancyMaps`."
     topics:
-      Maps: [map, layers, style, panels]
+      Maps: [map, views, layers, style, panels]
       Data and tiles: [sampling, tiles, basemap]
-      Notebook and export: [aoi, export, i18n, templates]
+      Notebook and export: [aoi, widgets, export, i18n, templates]
       Page tests: [testing]
 
 plugins:
@@ -141,12 +141,22 @@ nav:
       - Quickstart: getting-started/quickstart.md
   - User guide:
       - Layers and panels: guide/layers.md
+      - Colours: guide/colours.md
+      - Views: guide/views.md
       - Popups: popups.md
+      - Rasters and arrows: guide/rasters.md
+      - 3D and terrain: guide/3d.md
+      - Background maps: guide/basemaps.md
+      - Below the ground: guide/below_ground.md
+      - Vertical sections: guide/sections.md
+      - Pages with their own panels: guide/embedding.md
+      - Notebook widgets: guide/widgets.md
   - How it works:
       - theory/index.md
       - Tiles and zoom: theory/tiles.md
       - Colour: theory/colour.md
       - Sampling: theory/sampling.md
+      - Depth and resampling: theory/depth.md
       - Statistics: theory/statistics.md
   - Examples:
       - "Cambridge: map": examples/cambridge.md

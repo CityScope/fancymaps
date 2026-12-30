@@ -13,7 +13,7 @@ from geohierarchy import h3_table as h3_ops
 from ..basemap import add_basemap
 from .general_layers import add_layers
 from .general_pois import add_poi_legend, add_pois
-from .general_style import TOOLTIP_KWDS, TOOLTIP_STYLE, format_value
+from .general_style import TOOLTIP_KWDS, TOOLTIP_STYLE, format_value  # noqa: F401
 
 #: name under which other packages import the value formatter
 _format_value = format_value

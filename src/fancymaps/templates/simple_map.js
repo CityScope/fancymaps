@@ -3,7 +3,7 @@
   'use strict';
   const F = window.FancyMaps = window.FancyMaps || {};
   const cfg = window.__fancymap;
-  const map = new maplibregl.Map({ container: 'map', style: cfg.style, center: cfg.center, zoom: cfg.zoom, pitch: cfg.pitch || 0,
+  const map = new maplibregl.Map({ container: 'map', style: cfg.style.url || cfg.style, center: cfg.center, zoom: cfg.zoom, pitch: cfg.pitch || 0,
     attributionControl: F.phone.is() ? { compact: true } : {} });
   map.addControl(new maplibregl.NavigationControl(), 'top-left');
   F.bar.style();
@@ -12,42 +12,51 @@
   window.__map = map;
   F.basemap = F.basemap || {};
   F.basemap.set = (m, key) => {
-    const url = cfg.basemaps[key] || key;
-    if (!url) return;
-    m.setStyle(url, { transformStyle: (old, next) => {
-      const mine = old.layers.filter((l) => l.id.startsWith('fm:') || l.source === 'fm-terrain');
+    const spec = cfg.basemaps[key] || key;
+    if (!spec) return;
+    const gray = !!spec.gray;
+    m.setStyle(spec.url || spec, { transformStyle: (old, next) => {
+      const mine = old.layers.filter((l) => l.id.startsWith('fm') || l.source === 'fm-terrain');
       const sources = Object.fromEntries(Object.entries(old.sources).filter(([k]) => k.startsWith('fm')));
-      return { ...next, terrain: old.terrain, sources: { ...next.sources, ...sources }, layers: [...next.layers, ...mine] };
+      const base = gray ? next.layers.map((l) => F.relief.grayLayer(l)) : next.layers;
+      return { ...next, terrain: old.terrain, sources: { ...next.sources, ...sources }, layers: [...base, ...mine] };
     } });
   };
-  let light = cfg.style;
+  let light = cfg.basemapKey || cfg.style;
   F.on('basemap', (key) => { if (key !== 'dark') light = key; });
   F.dark.watch((on) => {
     const put = () => F.basemap.set(map, on ? 'dark' : light);
     if (map.isStyleLoaded()) put(); else map.once('load', put);
   });
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const card = (layer, p) => '<b>' + esc(F.t(layer.id)) + '</b><table>' + layer.popup.map((k) => {
-    const v = p[k];
-    const text = v == null ? '–' : typeof v === 'number' ? __short(v) : v;
-    return '<tr><td>' + esc(F.t(k.replace(/_/g, ' '))) + '</td><td><b>' + esc(text) + '</b></td></tr>';
-  }).join('') + '</table>';
-  map.once('style.load', () => {
-    for (const layer of cfg.layers) {
-      const id = 'fm:' + layer.id;
-      map.addSource(id, { type: 'geojson', data: layer.data });
-      map.addLayer({ id, type: layer.type, source: id, paint: layer.paint });
-      if (layer.extrude && cfg.pitch) {
-        map.addLayer({ id: id + '-3d', type: 'fill-extrusion', source: id, paint: {
-          'fill-extrusion-color': ['get', '_color'], 'fill-extrusion-height': ['get', '_height'] } });
-        map.setLayoutProperty(id, 'visibility', 'none');
-      }
-      if (layer.popup.length) {
-        const own = (window.__popups || {})[layer.id];
-        map.on('click', id, (e) => new maplibregl.Popup(own ? { maxWidth: '640px', className: 'cellPopup' } : {}).setLngLat(e.lngLat)
-          .setHTML(own ? own(e.features[0].properties) : card(layer, e.features[0].properties)).addTo(map));
-      }
+  const add = (layer, data) => {
+    const id = 'fm:' + layer.id;
+    if (layer.type === 'deep') return;
+    if (layer.type === 'raster') {
+      map.addSource(id, { type: 'image', url: layer.url, coordinates: layer.coordinates });
+      map.addLayer({ id, type: 'raster', source: id, paint: layer.paint });
+      return;
     }
-    if (cfg.panels.length) F.boot({ panels: cfg.panels, map });
+    map.addSource(id, { type: 'geojson', data });
+    map.addLayer({ id, type: layer.type, source: id, paint: layer.paint });
+    if (layer.symbol) F.relief.symbols(map, id, layer);
+    if (layer.extrude && cfg.pitch) {
+      map.addLayer({ id: id + '-3d', type: 'fill-extrusion', source: id, paint: {
+        'fill-extrusion-color': ['get', '_color'], 'fill-extrusion-height': ['get', '_height'] } });
+      map.setLayoutProperty(id, 'visibility', 'none');
+    }
+  };
+  map.once('style.load', async () => {
+    const data = await Promise.all(cfg.layers.map((l) => (l.data && l.data.packed ? F.decode(l.data) : l.data || null)));
+    if (cfg.style.gray) F.relief.gray(map);
+    if (cfg.hillshade) F.relief.hillshade(map, cfg.hillshade, cfg.hillshadeOff);
+    cfg.layers.forEach((layer, i) => add(layer, data[i]));
+    if (cfg.pitch && F.view3d) F.view3d.on = true;
+    F.page.init(map, cfg, data);
+    for (const l of cfg.layers) if (l.visible === false) F.page.setVisible(l.id, false);
+    const arrows = cfg.layers.filter((l) => l.gray != null);
+    if (arrows.length) F.dark.watch((on) => { for (const l of arrows) map.setPaintProperty('fm:' + l.id, 'line-color', F.arrowColor(l.gray, on)); });
+    if (cfg.ground != null) F.below.init(map, cfg);
+    if (cfg.panels.length) F.page.panels = F.boot({ panels: cfg.panels, map });
+    F.page.done();
   });
 })();

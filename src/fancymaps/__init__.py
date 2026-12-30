@@ -6,8 +6,11 @@ from typing import Any
 
 __version__ = "0.1.0"
 
-_LAZY = {"Map": ".map.simple", "AreaPicker": ".aoi", "download": ".export", "ColorBy": ".style.colorby", "Popup": ".map.popup",
-         **{n: ".layers.vector" for n in ("Polygons", "Hexagons", "Circles", "Buildings", "Points", "Lines")}}
+_LAZY = {"Map": ".map.simple", "AreaPicker": ".aoi", "download": ".export", "ColorBy": ".style.colorby", "SAFE_COLORS": ".style.colorby", "Popup": ".map.popup",
+         "View": ".views", "FilePicker": ".widgets", "ClassMatcher": ".widgets", "pick_file": ".widgets", "match_classes": ".widgets", "Arrows": ".layers.arrows", "pack_segments": ".layers.arrows", "Raster": ".layers.raster",
+         "Surface3D": ".layers.surface", "Points": ".layers.deep", "Lines": ".layers.lines", "Section": ".panels.section",
+         "TileBasemap": ".basemap.extra",
+         **{n: ".layers.vector" for n in ("Polygons", "Hexagons", "Circles", "Buildings")}}
 
 __all__ = sorted(_LAZY)
 

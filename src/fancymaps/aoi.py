@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import tempfile
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any, Optional, Sequence, Union
 
 import geopandas as gpd
 from shapely import to_geojson
@@ -13,6 +13,7 @@ from shapely.geometry import box
 from .basemap import BASEMAP_STYLES
 from .i18n import t
 from .templates import _js_file
+from .widgets import auto_accepted, enable_colab, uploaded_files
 
 #: default area of every example
 DEFAULT_PLACE = "Cambridge, Massachusetts, USA"
@@ -76,7 +77,7 @@ def place_area(query: str, cache_dir: Optional[Union[str, Path]] = None) -> gpd.
 
 
 class AreaPicker:
-    """An area: drawn, uploaded or searched; editable and deletable.
+    """An area: drawn, uploaded or searched; editable and deletable, with undo.
 
     Args:
         area: Initial area; default Cambridge, MA.
@@ -85,9 +86,12 @@ class AreaPicker:
 
     def __init__(self, area: Optional[gpd.GeoDataFrame] = None, place: str = DEFAULT_PLACE) -> None:
         self._area = None if area is None else _clean(area)
+        self._first = self._area
         self._place = place
         self._deleted = False
         self._map: Any = None
+        self._history: list = []
+        self._drawing = False
 
     @classmethod
     def from_place(cls, query: str, cache_dir: Optional[Union[str, Path]] = None) -> "AreaPicker":
@@ -148,7 +152,55 @@ class AreaPicker:
                 self._area = place_area(self._place)
             except Exception:  # geocoder unreachable: a fixed rectangle keeps the example running
                 self._area = gpd.GeoDataFrame(geometry=[box(*DEFAULT_BOUNDS)], crs=4326)
+            self._first = self._area
         return self._area
+
+    @classmethod
+    def choose(cls, file: Optional[Union[str, Path]] = None, place: Optional[str] = None,
+               bbox: Optional[Sequence[float]] = None, auto_accept: Optional[bool] = None) -> "AreaPicker":
+        """A picker from a file, a place or a box, shown unless accepted automatically.
+
+        Args:
+            file: GeoJSON, GPKG or zipped shapefile.
+            place: Place name.
+            bbox: ``(west, south, east, north)``.
+            auto_accept: Do not show the widget; default the environment variable ``FANCYMAPS_AUTO_ACCEPT``.
+
+        Returns:
+            The picker; read ``area``.
+
+        Raises:
+            ValueError: More than one source.
+        """
+        if sum(x is not None for x in (file, place, bbox)) > 1:
+            raise ValueError("give only one of file, place and bbox")
+        if file is not None:
+            picker = cls.from_file(file)
+        elif bbox is not None:
+            picker = cls.from_bounds(*bbox)
+        else:
+            picker = cls.from_place(place) if place is not None else cls()
+        if not auto_accepted(auto_accept):
+            from IPython.display import display
+
+            display(picker.widget())
+        return picker
+
+    def _remember(self) -> None:
+        """Keeps the state before a change."""
+        self._history.append((self._area, self._deleted))
+
+    def undo(self) -> None:
+        """Goes back one change; does nothing without one."""
+        if self._history:
+            self._area, self._deleted = self._history.pop()
+            self._redraw()
+
+    def reset(self) -> None:
+        """Goes back to the area the picker started with."""
+        self._remember()
+        self._area, self._deleted = self._first, False
+        self._redraw()
 
     def set(self, area: gpd.GeoDataFrame) -> None:
         """Replaces the area.
@@ -156,11 +208,14 @@ class AreaPicker:
         Args:
             area: Polygons.
         """
-        self._area, self._deleted = _clean(area), False
+        area = _clean(area)
+        self._remember()
+        self._area, self._deleted = area, False
         self._redraw()
 
     def delete(self) -> None:
         """Removes the area."""
+        self._remember()
         self._area, self._deleted = None, True
         self._redraw()
 
@@ -180,14 +235,23 @@ class AreaPicker:
         """Shows the current area on the widget map."""
         if self._map is None:
             return
+        if self._area is None and not self._deleted:
+            _ = self.area  # an undo can reach the default before it was loaded
         shapes = [] if self._area is None else self._area.geometry.iloc[0]
         parts = getattr(shapes, "geoms", [shapes]) if self._area is not None else []
-        self._map.features = [{"type": "Feature", "properties": {}, "geometry": json.loads(to_geojson(p))} for p in parts]
+        self._drawing = True  # the widget reports this change too; it is not one of the user's
+        try:
+            self._map.features = [{"type": "Feature", "properties": {}, "geometry": json.loads(to_geojson(p))} for p in parts]
+        finally:
+            self._drawing = False
         self._map.shown += 1
 
     def _drawn(self, change: Any) -> None:
         """Takes the polygons after a draw, edit or delete."""
+        if self._drawing:
+            return
         features = change["new"]
+        self._remember()
         if features:
             self._area = _clean(gpd.GeoDataFrame.from_features(features, crs=4326))
             self._deleted = False
@@ -219,12 +283,7 @@ class AreaPicker:
         """
         import ipywidgets as w
 
-        try:  # Colab needs this for third-party widgets
-            from google.colab import output
-
-            output.enable_custom_widget_manager()
-        except ImportError:
-            pass
+        enable_colab()
         search = w.Text(placeholder=t("aoi.search"), continuous_update=False)
         upload = w.FileUpload(accept=".geojson,.json,.gpkg,.zip", multiple=False, description=t("aoi.upload"))
         status = w.Label()
@@ -241,14 +300,16 @@ class AreaPicker:
 
         def uploaded(change: Any) -> None:
             """Takes the uploaded file."""
-            files = change["new"]
-            for item in (files.values() if isinstance(files, dict) else files):
-                name = item.get("name") or item["metadata"]["name"]
-                run(lambda: self.upload(name, bytes(item["content"])))
+            for name, content in uploaded_files(change["new"]).items():
+                run(lambda: self.upload(name, content))
 
         upload.observe(uploaded, names="value")
         _ = self.area  # load the default before drawing it
         self._map = self._drawing_map()
         self._redraw()
         self._map.observe(self._drawn, names="features")
-        return w.VBox([w.HBox([search, upload, status]), self._map])
+        reset = w.Button(description=t("aoi.reset"))
+        reset.on_click(lambda _: run(self.reset))
+        undo = w.Button(description=t("aoi.undo"))
+        undo.on_click(lambda _: run(self.undo))
+        return w.VBox([w.HBox([search, upload, undo, reset, status]), self._map])
