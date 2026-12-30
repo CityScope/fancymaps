@@ -4,9 +4,10 @@
   const F = window.FancyMaps = window.FancyMaps || {};
   const cfg = window.__fancymap;
   const map = new maplibregl.Map({ container: 'map', style: cfg.style, center: cfg.center, zoom: cfg.zoom, pitch: cfg.pitch || 0,
-    attributionControl: F.phone.is() ? { compact: true } : undefined });
+    attributionControl: F.phone.is() ? { compact: true } : {} });
   map.addControl(new maplibregl.NavigationControl(), 'top-left');
   F.bar.style();
+  if (cfg.texts) F.i18n.add(cfg.texts);
   if (cfg.bounds) map.fitBounds(cfg.bounds, { padding: 30, duration: 0 });
   window.__map = map;
   F.basemap = F.basemap || {};
@@ -26,10 +27,10 @@
     if (map.isStyleLoaded()) put(); else map.once('load', put);
   });
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const card = (layer, p) => '<b>' + esc(layer.id) + '</b><table>' + layer.popup.map((k) => {
+  const card = (layer, p) => '<b>' + esc(F.t(layer.id)) + '</b><table>' + layer.popup.map((k) => {
     const v = p[k];
     const text = v == null ? '–' : typeof v === 'number' ? __short(v) : v;
-    return '<tr><td>' + esc(k.replace(/_/g, ' ')) + '</td><td><b>' + esc(text) + '</b></td></tr>';
+    return '<tr><td>' + esc(F.t(k.replace(/_/g, ' '))) + '</td><td><b>' + esc(text) + '</b></td></tr>';
   }).join('') + '</table>';
   map.once('style.load', () => {
     for (const layer of cfg.layers) {

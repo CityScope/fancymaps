@@ -6,11 +6,8 @@
 |---|---|
 | layers, colour by, legend, panels, popups, basemaps, tiles, sampling, area picker, translations machinery | anything about transit, census or a country; computing statistics (pass results in) |
 
-```
-geohierarchy < pygeofeatures | fancymaps < pyCensus | pyGTFSHandler < UrbanAccessAnalyzer < transitLOS < TransitLOSStudies
-```
-* Never import upward or sideways.
-* Shared code goes in the lowest layer that needs it; search the lower layers before writing it.
+* An independent package on top of `geohierarchy`; its code and docs name no other package of ours.
+* Search the dependencies before writing a function: shared code goes in the lowest package that needs it.
 * Check `pyproject.toml` before adding a dependency.
 
 ## 2. Structure

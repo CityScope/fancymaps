@@ -131,6 +131,23 @@ class Layer:
         frame = gpd.GeoDataFrame(props, geometry=self.geometry().to_numpy(), crs=4326)
         return frame.to_geo_dict(na="null", drop_id=True)
 
+    def legend_items(self) -> List[Dict[str, Any]]:
+        """What the legend says of this layer: its colour scale, else its name with its colours.
+
+        Returns:
+            Items of :class:`fancymaps.panels.Legend`.
+        """
+        layers = [f"fm:{self.name}", f"fm:{self.name}-3d"]
+        if isinstance(self.color, ColorBy):
+            item = self.color.legend_item()
+            own = item.get("categories")
+            if own is None or any(k != c for k, c in own.items()):
+                return [{**item, "column": self.color.column, "layers": layers}]
+            colors = list(own.values())   # each feature holds its own colour
+        else:
+            colors = [self.color]
+        return [{"type": "layer", "title": self.name, "shape": self.kind, "colors": colors[:6], "layers": layers}]
+
     def spec(self) -> Dict[str, Any]:
         """Everything the page needs.
 
@@ -179,6 +196,19 @@ class Circles(Layer):
         share = np.sqrt(x / x.max()) if x.size and x.max() > 0 else np.zeros_like(x)
         low, high = self.radius
         return {"_radius": np.round(low + (high - low) * share, 2)}
+
+    def legend_items(self) -> List[Dict[str, Any]]:
+        """The colour scale, and the circle sizes with their values."""
+        top = pd.to_numeric(self.table[self.size], errors="coerce").max()
+        items = super().legend_items()
+        if not top > 0:
+            return items
+        low, high = self.radius
+        sizes = [[round(2 * (low + (high - low) * share ** 0.5), 1), float(top) * share] for share in (0.1, 0.5, 1)]
+        size = self.size.replace("_", " ").capitalize()
+        scaled = items[0]["type"] != "layer"
+        item = {"type": "circles", "title": size if scaled else f"{self.name}: {size.lower()}", "sizes": sizes, "layers": items[0]["layers"]}
+        return [*items, item] if scaled else [{**item, "colors": items[0]["colors"]}]
 
     def paint(self) -> Dict[str, Any]:
         """Circle paint."""

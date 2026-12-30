@@ -81,9 +81,7 @@
     document.querySelectorAll('input[name="__overlay_group"]').forEach(function(el) {
       el.addEventListener('change', function() {
         setGroupVisible(overlayGroupLayers[el.value], el.checked);
-        // "development" is the one overlay group `_legend_html` has its own
-        // sub-legend for (`#devLegend`) -- see `transitlos.map.build`'s
-        // `_legend_html`/`show_development`.
+        // "development" is the one overlay group with its own sub-legend (`#devLegend`).
         if (el.value === 'development') {
           var devEl = document.getElementById('devLegend');
           if (devEl) devEl.style.display = el.checked ? 'block' : 'none';

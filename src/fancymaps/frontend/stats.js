@@ -14,7 +14,7 @@
       F.i18n.add(options.texts || {});
     }
     template() {
-      return '<button type="button" class="fm-btn" data-role="button" title="' + F.t('stats.title') + '" style="bottom:12px;left:10px">📊</button>' +
+      return '<button type="button" class="fm-btn" data-role="button" title="' + F.t('stats.title') + '" style="bottom:20px;left:20px">📊</button>' +
         '<div class="fm-stats-window" data-role="window" style="display:none"><div class="fm-tabs" data-role="tabs"></div>' +
         this.header() + '<div data-role="params"></div><div data-role="bodies"></div></div>';
     }

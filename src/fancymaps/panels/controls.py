@@ -45,10 +45,12 @@ class Controls(Panel):
 
 
 class Legend(Panel):
-    """The legend box; with no items it follows the colour and opacity chosen in the controls.
+    """The legend box: fixed items, and the colour and opacity chosen in the controls when it follows them.
 
     Args:
-        items: ``[{"type": "ramp"|"categories"|"circles", "title", "colors"?, "domain"?, "categories"?}]``.
+        items: ``[{"type": "ramp"|"categories"|"circles"|"layer", "title", "colors"?, "domain"?, "categories"?, "sizes"?, "layers"?}]``;
+            an item with ``layers`` (ids) is shown while one of them is on the map.
+        follow: Follow the controls (default: when there are no items).
 
     Raises:
         ValueError: An item lacks its type or title.
@@ -58,10 +60,11 @@ class Legend(Panel):
     title = ""
     files = ("legend.js",)
 
-    def __init__(self, items: Sequence[Mapping] = ()) -> None:
+    def __init__(self, items: Sequence[Mapping] = (), follow: Optional[bool] = None) -> None:
         require_keys(items, ["type", "title"], "legend item")
         self.items = [dict(i) for i in items]
+        self.follow = not self.items if follow is None else follow
 
     def options(self) -> dict:
         """See :meth:`Panel.options`."""
-        return {"items": self.items}
+        return {"items": self.items, "follow": self.follow}

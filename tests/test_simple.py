@@ -45,6 +45,28 @@ def test_legend_without_controls_and_default_centre():
     assert config(fm.Map().to_html())["center"] == [-71.11, 42.375]
 
 
+def test_legend_names_every_layer():
+    points = gpd.GeoDataFrame({"n": [1.0]}, geometry=[Point(-71.1, 42.37)], crs=4326)
+    layers = [fm.Polygons(squares(), color="pop", name="Zones"), fm.Points(points, color="#c0392b", name="Schools"),
+              fm.Polygons(squares(), color="pop", name="Copy"), fm.Circles(points, size="n", name="Stops")]
+    items = config(fm.Map().add(*layers).to_html())["panels"][0]["items"]
+    assert [(i["type"], i["title"]) for i in items] == [("ramp", "Pop"), ("layer", "Schools"), ("circles", "Stops: n")]
+    assert "fm:Copy" in items[0]["layers"]
+    legend = config(fm.Map().add(*layers).controls(["pop"]).to_html())["panels"][0]
+    assert legend["follow"] and [i["title"] for i in legend["items"]] == ["Schools", "Pop", "Stops: n"]   # "Copy" keeps its own scale
+
+
+def test_only_complete_languages_are_offered():
+    def langs(m):
+        page = m.to_html()
+        return list(json.loads(page.split("window.FM_TEXTS=")[1].split(";</script>")[0])["langs"])
+
+    layer = fm.Polygons(squares(), color="#3a9d5d", name="Parks", popup=["pop"])
+    assert langs(fm.Map().add(layer)) == ["en"]
+    assert langs(fm.Map(texts={"es": {"Parks": "Parques", "pop": "población"}, "fr": {"Parks": "Parcs"}}).add(layer).controls()) == ["en", "es"]
+    assert len(langs(fm.Map())) > 10
+
+
 def test_a_page_without_panels_has_the_events_it_uses():
     page = fm.Map().to_html()
     assert page.index("F.on = F.on ||") < page.index("F.on('basemap'")

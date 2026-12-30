@@ -1,4 +1,4 @@
-/* Held-out fit beyond a control, the arithmetic of pycensus.stats.controlled (and .folds). One self-contained function, so a worker can run it too. */
+/* Held-out fit beyond a control, controlled for one column. One self-contained function, so a worker can run it too. */
 (function (root) {
   'use strict';
   /** Weighted least squares, splines, blocks and held-out folds. */
@@ -144,7 +144,7 @@
     };
     return { FOLDS, MIN_ROWS, MAX_ROWS, mean, standardise, spline, foldOf, heldout, residual, slope, spatialGroups, plainCorr };
   }
-  /** The study on top of numbers(): pycensus.stats.controlled. */
+  /** The study on top of numbers(): controlled correlations. */
   function study(N) {
     const { MIN_ROWS, MAX_ROWS, mean, standardise, spline, foldOf, heldout, residual, slope, spatialGroups, plainCorr } = N;
     const SAME_R = 0.995;
@@ -170,7 +170,7 @@
       return Math.max(heldout([...study.base, ...extra], study.y, study.w, study.fold), study.r2);
     };
     /**
-     * pycensus.stats.controlled.correlation without the local reading.
+     * Controlled correlation without the local reading.
      * @param {{target, control, weight, variables: object, cells: string[], rows?: number[], top?: number}} inp
      * @param {function(number)=} report progress 0..1
      * @returns {object|null} {n, r2_density, r2_top, reference_slope, variables}

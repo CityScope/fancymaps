@@ -56,6 +56,7 @@
     bind() {
       const box = this.$('box');
       F.phone.sheet(box, () => { box.style.display = 'none'; });
+      if (F.credits) F.credits.dock();
       this.$('button').addEventListener('click', () => {
         box.style.display = box.style.display === 'none' ? 'block' : 'none';
         if (box.style.display === 'block') this.opened();
@@ -95,6 +96,7 @@
       this.map = map;
       for (const s of this.options.shapes || []) this.visibility(s.layers, s.key === this.state.shape);
       for (const o of this.options.overlays || []) this.visibility(o.layers, o.on !== false);
+      F.emit('layers');
       const layers = this.shapeLayers();
       if (scale) F.colorby.paint(map, layers, scale);
       const by = this.state.opacityBy && this.scale(this.state.opacityBy);

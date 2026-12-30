@@ -1,7 +1,7 @@
 """Building footprint tiles.
 
 ``<out_dir>/buildings.pmtiles`` (layer ``buildings``) has ``bid``, ``height_m``, ``area_m2``, the cadaster attributes of the source and
-``h3_<res>``, the cell of the centre, so buildings take the colour of their cell. pycensus cadaster loaders give the needed columns.
+``h3_<res>``, the cell of the centre, so buildings take the colour of their cell. The caller gives these columns.
 """
 from __future__ import annotations
 

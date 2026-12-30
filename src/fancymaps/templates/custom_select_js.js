@@ -116,7 +116,7 @@
 
     function buildList() {
       list.innerHTML = '';
-      // Column dropdowns: simplified list unless "Extended census" is on, ordered by relevance (see transitlos.map.col_select).
+      // Column dropdowns: simplified list unless "Extended census" is on, ordered by relevance.
       var order = Array.prototype.map.call(sel.options, function(o, i) { return i; });
       var vals = Array.prototype.map.call(sel.options, function(o) { return o.value; });
       var isCol = window.__colOrderFor && /^(circleFieldSelect|opacitySelect|distMainSelect|distOverlaySelect|regFieldSelect|placeRankWeightSelect)$/.test(sel.id || '');

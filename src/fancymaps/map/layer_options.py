@@ -68,7 +68,7 @@ class MapLayer:
     of translating ``style``/``style_js`` (which is Leaflet/Folium-specific
     JS and has no MapLibre equivalent). Takes precedence over ``style``.
     Callers whose per-level coloring is expressed as ``style_js`` (a raw JS
-    function -- e.g. `transitlos.map.build`'s score-based red/yellow/green
+    function -- e.g. a score-based red/yellow/green
     ramp) must additionally set this to get the equivalent MapLibre
     ``["interpolate", ...]``/``["step", ...]`` paint expression; MapLibre
     output otherwise falls back to a flat default fill color for that

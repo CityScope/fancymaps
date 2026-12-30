@@ -1,11 +1,10 @@
 
     // Real MapLibre source ids can outnumber logical levels 1:N when a
     // level was tiled in H3-res4 chunks (see
-    // `geohierarchy.maps.folium.tiles.H3_CHUNK_ROW_THRESHOLD`); `level`
-    // here is always the logical "{group}:{level}" name callers already
-    // use (e.g. `CENSUS_LEVEL`/`STREETS_LEVEL` in transitlos/map/build.py),
-    // and every function below loops over that level's real source ids so
-    // a chunked level keeps behaving like one continuous layer.
+    // `fancymaps.tiles.levels.H3_CHUNK_ROW_THRESHOLD`); `level`
+    // here is always the logical "{group}:{level}" name, and every
+    // function below loops over that level's real source ids so a
+    // chunked level keeps behaving like one continuous layer.
     window.__mapLevelSources = __PY_0__;
     // Membership test replacing the old `window.__mapLevelSources.indexOf(level) !== -1`
     // (back when `__mapLevelSources` was a flat array of source ids, before

@@ -21,6 +21,8 @@ m.save("map.html")
 | `Correlation` | relation between columns |
 | `Ranking` | areas in order |
 | `Controls` | colour by and switches |
-| `Legend` | colour scale |
+| `Legend` | colour scale, name and colour of every layer; added by itself |
 
 Colour scales: `fancymaps.ColorBy`. Cards on click: [popups](../popups.md). Area in a notebook: `fancymaps.AreaPicker`.
+
+**Languages.** The language button offers only the languages that have every text of the map. Translations of the map's own texts: `Map(texts={"es": {"Schools": "Escuelas"}})`; the texts it needs: `m.own_texts()`.

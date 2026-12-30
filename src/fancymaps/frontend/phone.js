@@ -10,9 +10,12 @@
 .fm-grip i{flex:1;align-self:stretch;margin-left:44px;cursor:pointer;touch-action:none;background:linear-gradient(#b9c0c8,#b9c0c8) center/44px 5px no-repeat}
 .fm-grip button{width:44px;height:36px;border:0;background:none;font-size:24px;line-height:1;color:#444;cursor:pointer;padding:0}
 .fm-phone .fm-btn{width:44px;height:44px;font-size:22px}
-.fm-phone [data-role=button].fm-btn{bottom:calc(64px + env(safe-area-inset-bottom))!important}
+.fm-phone [data-role=button].fm-btn{bottom:calc(16px + env(safe-area-inset-bottom))!important}
+.fm-phone .fm-btn[style*="left"]{left:16px!important}.fm-phone .fm-btn[style*="right"]{right:16px!important}
+.fm-phone .fm-legend-box{top:16px;right:16px}
 .fm-phone .fm-menu div{padding:10px 16px}
 .fm-phone .fm-legend-box{max-height:35dvh;overflow:auto}
+@media (max-width:430px){.fm-phone .fm-legend-box{top:70px}}
 .fm-phone .fm-stats-window,.fm-phone .fm-controls-box{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:1100;width:auto;min-width:0;max-width:none;min-height:0;height:56dvh;max-height:none;resize:none;border-radius:14px 14px 0 0;padding:0 12px calc(12px + env(safe-area-inset-bottom));overscroll-behavior:contain}
 .fm-phone .fm-controls-box{height:auto;max-height:56dvh}
 .fm-phone .fm-tall{height:90dvh;max-height:90dvh}

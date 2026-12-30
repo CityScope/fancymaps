@@ -4,6 +4,7 @@ headline: "Interactive maps in one HTML page"
 lead: "Polygons, hexagons, points and lines with statistics panels, colour by, legend and 3D."
 start: getting-started/installation/
 examples: examples/cambridge/
+map: examples/cambridge_result.html
 art: "Tilted map of Cambridge with population hexagons, buildings and a histogram panel"
 steps:
   - title: Layers

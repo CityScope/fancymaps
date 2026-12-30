@@ -1,4 +1,4 @@
-/* Correlation: plain or controlled correlations of the sample with a target, stored results (pycensus.stats.controlled shape) or the same computed live,
+/* Correlation: plain or controlled correlations of the sample with a target, stored results or the same computed live,
    the effect by place with its map, and a comparison with another dataset. */
 (function (root) {
   'use strict';

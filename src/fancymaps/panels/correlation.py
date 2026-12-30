@@ -1,6 +1,6 @@
 """Options of the correlation panel.
 
-The panel draws a correlation payload computed elsewhere (``pycensus.stats``), or computes plain and controlled correlations in the browser.
+The panel draws a correlation payload computed by the caller, or computes plain and controlled correlations in the browser.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ class Correlation(Panel):
         columns: Columns correlated with the target (live mode).
         weight: Column that weighs the rows.
         labels: ``column -> text``.
-        results: ``{target: pycensus.stats.controlled.correlation(...)}``.
+        results: ``{target: {n, r2_density, r2_top, reference_slope, variables}}``.
         control: Column held constant (density, say).
         count_columns: Columns that count people or things: they never set the scale of the bars.
         live: Compute gain and effect in the page when there is no stored result (needs ``control`` and H3 ids in the sample).

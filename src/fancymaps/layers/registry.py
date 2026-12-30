@@ -80,11 +80,7 @@ def list_layer_types() -> Dict[str, str]:
 
 
 # ---------------------------------------------------------------------
-# Built-in layer types, covering every rendering shape currently used by
-# geohierarchy/transitLOS's Folium maps (see transitlos/map/build.py's
-# `_polygon_style_js`, `_circle_style_js`, `_edges_style_js`,
-# `_development_style_js`). New layer types (e.g. building footprints) are
-# just another `register_layer_type(...)` call -- no renderer changes.
+# Built-in layer types. New ones are another `register_layer_type(...)` call, with no renderer changes.
 # ---------------------------------------------------------------------
 
 register_layer_type(

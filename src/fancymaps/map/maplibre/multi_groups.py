@@ -27,17 +27,15 @@ class Groups:
         self.interactive_layer_ids: List[str] = []
         # source name ("group:level") -> (column, stops) for every layer whose
         # color is a numeric-column interpolate expression -- lets the
-        # scenario-editor computeAccess() port (transitLOS-side) turn a
+        # page's scripts turn a
         # recomputed score back into the exact tile color via
         # `window.__colorForValue`, see `_extract_score_interpolator`.
         self.score_interpolators: Dict[str, tuple[str, List[List[Any]]]] = {}
         # Logical "{group}:{level}" -> every real MapLibre source id backing it
         # (length 1 unless the level was tiled in H3-res4 chunks -- see
         # `fancymaps.tiles.levels.H3_CHUNK_ROW_THRESHOLD`). The
-        # recolor API below (and `CENSUS_LEVEL`/`STREETS_LEVEL`-style JS
-        # constants in transitlos/map/build.py) address levels by this logical
-        # name, so a chunked level still behaves like one continuous
-        # recolorable layer to callers.
+        # recolor API below addresses levels by this logical name, so a
+        # chunked level behaves like one continuous recolorable layer.
         self.group_level_source_ids: Dict[str, List[str]] = {}
         # Parallel to `group_level_source_ids`, but LAYER ids (what
         # `map.setLayoutProperty` needs) rather than source ids -- populated

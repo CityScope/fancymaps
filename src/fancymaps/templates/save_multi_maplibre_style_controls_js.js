@@ -24,9 +24,7 @@
       if (best != null) return best;
       var keys = Object.keys(__circleZoomBands).map(Number);
       if (!keys.length) return null;
-      // 2026-09-06 bug fix (see the matching comment in transitlos.map.build's
-      // own __resForZoom -- same bug, same fix, both implementations kept
-      // in lockstep): `z` past every band means either zoomed in past the
+      // `z` past every band means either zoomed in past the
       // finest resolution's band, or zoomed OUT past the coarsest
       // resolution's lower bound (the common low-zoom case) -- H3
       // resolution numbers increase with granularity, so the coarsest
@@ -54,29 +52,17 @@
       var res = __resFromLayerId(id);
       return (res != null && __radiusFieldDomainsByRes[res]) ? __radiusFieldDomainsByRes[res] : __radiusFieldDomains;
     }
-    // 2026-09-29 bug fix ("circles maps load very very badly or
-    // incompletely but hexagon view not"): this used to cap every
-    // resolution's circle radius at the same flat 18px, same bug as
-    // `_circle_radius_expr`/`_score_maplibre_paint` in
-    // `transitlos.map.build` (see that file's `_CIRCLE_MAX_RADIUS_BY_RES`
-    // comment for the full root-cause explanation) -- and since
-    // `__applyCircleRadius()` below runs unconditionally on every page
-    // load (whenever a "Circle size by" dropdown exists), it was
-    // silently OVERWRITING that Python-side static per-resolution fix
-    // with the same flat 18px the moment the page loaded. Kept in
-    // lockstep with the Python tiers.
+    // Maximum circle radius (px) by H3 resolution.
     var __circleMaxRadiusByRes = {'5': 18, '7': 17, '8': 16, '9': 14, '10': 12, '11': 11};
     function __maxRadiusForLayer(id) {
       var res = __resFromLayerId(id);
       var m = window.__circleMaxByRes || __circleMaxRadiusByRes;
       return (res != null && m[res] != null) ? m[res] : 18;
     }
-    // radius = 3 px + (max - 3 px) * sqrt(share of the value in the resolution's own domain) -- identical to
-    // `transitlos.map.build._circle_radius_expr`.
+    // radius = min + (max - min) * (value / domain max) ** 0.7
     function __circleRadiusExpr(field, domains, maxRadius, minRadius) {
       var r0 = minRadius == null ? __CIRC_MIN : minRadius;
-      // radius = 3 px + (max - 3 px) * (value / domain max) ** 0.7 -- identical to `transitlos.map.build._circle_radius_expr`: starts at 0 and
-      // stays near the minimum for low populations, so merging two small circles at a coarser zoom never makes a visibly thicker circle.
+      // Starts at 0 and stays near the minimum for low values, so merging two small circles at a coarser zoom never makes a visibly thicker circle.
       var d = field && domains ? domains[field] : null;
       if (!d) return 5;
       var d1 = d[1] > 0 ? d[1] : 1e-9;
@@ -112,21 +98,9 @@
         map.setPaintProperty(id, 'circle-radius', zs.length < 2 ? sc(__circleRadiusExpr(f, d, __radiusRangeAt(id, lo)[1], __radiusRangeAt(id, lo)[0])) : expr);
       });
     }
-    // Legend sub-sections (`#circleLegend`/`#opacityLegend`/`#devLegend` --
-    // see `transitlos.map.build._legend_html`, shared verbatim by both
-    // renderers via `_inject_maplibre_legend_into_saved_html`) start
-    // `display:none` and were never wired up for MapLibre -- only Folium's
-    // `_control_panel_js` toggled/populated them. `__fmtLegendNum` is
-    // defined by the stats-panel injection (`_inject_maplibre_stats_panel_into_saved_html`),
-    // which always runs before a user can interact with these controls; the
-    // inline fallback only matters for a page with no census/stats data.
-    // Real bug: a share/rate field (e.g. `worldpop_male_share`) is stored
-    // as a raw 0..1 fraction on the grid, same as everywhere else on this
-    // map -- the click-popup (`__isPercentField`/`__shapePopupNum` in
-    // `transitlos.map.build._shape_popup_js`) already rescales it to a
-    // percentage for display, but this legend formatter didn't, so
-    // "Opacity by: Worldpop male share (%)" showed a raw "0.5" instead of
-    // "50%" even though the field's own label already promises "%".
+    // Legend sub-sections (`#circleLegend`/`#opacityLegend`/`#devLegend`) start hidden.
+    // `__fmtLegendNum` comes from the stats panel; the inline fallback serves pages without it.
+    // Share fields are stored as 0..1 fractions and shown as percentages.
     // `field` is optional (only `__updateOpacityLegend` passes it; circle
     // size/other legends calling `__fmtLeg(v)` alone keep their old plain
     // formatting) since not every `__fmtLeg` call site has a field name to
@@ -230,10 +204,8 @@
     setTimeout(__updateCircleLegend, 1500);   // again once the stats data (the legend's means) has loaded
     window.addEventListener('load', function() { setTimeout(__updateCircleLegend, 500); });
 
-    // Mirrors `opacityFromField` in `transitlos/map/build.py`'s
-    // `_opacity_helper_js` exactly: percentile-clipped-domain normalize,
-    // gamma-shape by contrast, then multiply by the flat shape-opacity
-    // slider. Built as a MapLibre expression (not a JS function) since
+    // Percentile-clipped domain normalize, gamma-shape by contrast, times the shape-opacity
+    // slider. Built as a MapLibre
     // paint properties are per-feature and MapLibre evaluates expressions
     // per-feature on the GPU/tile-worker side, not via a JS callback.
     function __shapeOpacityExpr(baseOp, layerId) {

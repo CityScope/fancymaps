@@ -24,7 +24,7 @@ def folder(package: str) -> Path:
     Raises:
         ModuleNotFoundError: Unknown package.
     """
-    if Path(package).is_dir():
+    if not package.isidentifier() and Path(package).is_dir():
         return Path(package)
     spec = find_spec(package)
     if spec is None or not spec.submodule_search_locations:

@@ -3,12 +3,7 @@
     const popupFns = __PY_1__;
     const interactiveLayerIds = __PY_2__;
     __PY_3__
-    // `maxWidth` explicit (2026-09-01, live user report): MapLibre's own
-    // default (240px) was clamping this popup well below the 480px the
-    // shape popup's own inner content (`_shape_popup_js` in transitLOS,
-    // widened for exactly this table) already asks for -- the click popup
-    // for hexagons/circles/census shapes was cramped regardless of the
-    // inner CSS. 600px leaves margin around the 560px content.
+    // MapLibre's default maxWidth (240px) clamps wide popup tables.
     const popup = new maplibregl.Popup({closeButton: true, closeOnClick: true, maxWidth: '600px'});
 
     map.on('click', function(e) {
@@ -18,7 +13,7 @@
       // regardless of layer order or `preventDefault`/`stopPropagation`
       // (see `Evented.fire` -- it loops every listener unconditionally),
       // so a plain ordering/`stopPropagation` fix can't work here across
-      // this module and whatever else (e.g. transitlos.map.build's stop
+      // this module and whatever else (e.g. the caller's point
       // markers) also registers its own 'click' listener on the same
       // `map`. Instead, callers that own a higher-priority point layer
       // (stop markers, drawn-route vertices, ...) publish their layer ids
@@ -35,7 +30,7 @@
       const features = (function(ls) { return ls.length ? map.queryRenderedFeatures(e.point, {layers: ls}) : []; })(window.__liveLayers(map, interactiveLayerIds, e.lngLat));
       if (!features.length) return;
       const f = features[0];
-      // A page can take over the click popup (transitlos: always the H3 res-7 cell under the point, with percentiles).
+      // A page can take over the click popup (window.__openCellPopup).
       if (window.__openCellPopup && window.__openCellPopup(e.lngLat.lng, e.lngLat.lat, {feature: f})) return;
       const fn = popupFns[f.layer.id];
       const html = fn ? fn(f.properties) : JSON.stringify(f.properties);

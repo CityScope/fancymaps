@@ -4,8 +4,8 @@ Interactive maps of any spatial data in one HTML page or a folder: polygons, hex
 
 ## Layers of packages
 
-`geohierarchy` (areas, H3, resampling, geocoding; no maps) < `fancymaps` (maps) and `pycensus` (census data, correlation and other statistics) < `transitlos` (transit: its own panels and the route editor, built on the ones here).
-Dependencies only point down. fancymaps never imports pycensus or transitlos: it draws the results they compute (plain dictionaries and tables).
+`geohierarchy` (areas, H3, resampling, geocoding; no maps) < `fancymaps` (maps).
+Dependencies only point down. fancymaps draws results computed by the caller (plain dictionaries and tables).
 
 ## Python modules
 

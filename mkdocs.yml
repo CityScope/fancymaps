@@ -90,6 +90,7 @@ extra:
     package: fancymaps
     src: src
     frontend: src/fancymaps/frontend
+    frontend_text: "All under `window.FancyMaps`."
     topics:
       Maps: [map, layers, style, panels]
       Data and tiles: [sampling, tiles, basemap]

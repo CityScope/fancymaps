@@ -122,7 +122,7 @@ function __corHighlight(host, q, labels) {
 // a column that carries the same data as one above it under another name (another source of the same quantity) is not listed twice
 function __dropSameColumns(vars, dd) {
   var wt = dd.population; if (!wt || vars.length < 2) return vars;
-  var F = dd.__facts && dd.__facts.same;   // worked out when the columns were split into files (transitlos.map.lazy_stats): none has to be loaded for it
+  var F = dd.__facts && dd.__facts.same;   // worked out when the columns were split into files: none has to be loaded for it
   if (F) { var on = {}; vars = vars.filter(function(v) { if ((F[v.name] || []).some(function(n) { return on[n]; })) return false; on[v.name] = 1; return true; }); return vars; }
   var step = Math.max(1, Math.floor(wt.length / 4000)), pick = function(a) { var o = []; for (var i = 0; i < a.length; i += step) o.push(a[i]); return o; }, w4 = pick(wt), kept = [], cs = [];
   vars.forEach(function(v) {

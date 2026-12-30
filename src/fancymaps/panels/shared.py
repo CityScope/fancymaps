@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Tuple
 
 SHARED = Path(__file__).resolve().parents[1] / "frontend" / "shared"
-PAGE_FILES = ("shared/phone.js", "phone.js", "shared/bar.js", "shared/dark.js", "shared/symbolsize.js")   #: phone layout, control bar, dark mode and size of the labels of every page, in load order
+PAGE_FILES = ("shared/phone.js", "phone.js", "shared/bar.js", "shared/dark.js", "shared/symbolsize.js", "shared/credits.js")   #: phone layout, control bar, dark mode, size of the labels and credits of every page, in load order
 
 
 @lru_cache(maxsize=None)
@@ -24,7 +24,7 @@ def shared_parts(name: str) -> Tuple[str, ...]:
 
 
 def page_script() -> str:
-    """The phone layout, control bar and dark mode, for a page without panels.
+    """The scripts of every page (:data:`PAGE_FILES`), for a page without panels.
 
     Returns:
         JavaScript.

@@ -68,12 +68,9 @@ def level_paint(hmap: "HierarchyMap", name: str) -> Dict[str, Any]:
     # on a fill/circle/line feature via `window.__setAccessOverride()`
     # (added below), it wins over the static/style-derived color --
     # with no source-data regeneration and no tile rebuild. Line
-    # layers (streets) have no numeric access-score ramp of their
-    # own (see `_maplibre_compute_access_js`'s docstring in
-    # transitlos/map/build.py -- streets are highlighted with a
-    # fixed color when "affected", not recolored along a ramp), but
-    # they still need the coalesce-wrap so that highlight actually
-    # has somewhere to land.
+    # layers have no numeric ramp (they are highlighted with a fixed
+    # color when "affected"), but still need the coalesce-wrap so that
+    # the highlight applies.
     color_prop = {
         "fill": "fill-color",
         "circle": "circle-color",
