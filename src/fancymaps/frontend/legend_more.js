@@ -24,7 +24,7 @@
     if (it.style === 'dimension') ends = line(3, 3, 3, 13) + line(37, 3, 37, 13);
     else ends = head(37, 1) + (it.bidirectional ? head(3, -1) : '');
     return '<div class="fm-item" data-type="arrows"><div style="display:flex;align-items:center;gap:6px"><svg width="40" height="16">' + line(3, 8, 37, 8, dash) + ends + '</svg><span>' +
-      F.util.esc(F.t(it.title)) + '</span></div>' + (it.length ? '<div style="font-size:10px">' + range(it.length) + '</div>' : '') + '</div>';
+      F.util.esc(F.t(it.title)) + '</span></div>' + (it.length ? '<div style="font-size:11px">' + range(it.length) + '</div>' : '') + '</div>';
   };
   L.depth = function (it) {
     const size = { line: 'width:16px;height:4px', circle: 'width:9px;height:9px;border-radius:50%' }[it.shape] || 'width:12px;height:12px;border-radius:3px';
@@ -35,7 +35,7 @@
     const top = Math.max(1, ...it.hist), n = it.hist.length, at = (t) => F.colorby.at(it.colors, t);
     const bars = it.hist.map((v, i) => '<i style="flex:1;height:' + Math.round(26 * v / top) + 'px;background:' + at((i + 0.5) / n) + '"></i>').join('');
     return '<div class="fm-item" data-type="raster">' + head(it) + '<div style="display:flex;align-items:flex-end;height:26px;min-width:120px">' + bars + '</div>' +
-      '<div style="height:7px;background:linear-gradient(to right,' + it.colors.join(',') + ')"></div><div style="display:flex;justify-content:space-between;font-size:8.5px"><span>' +
+      '<div style="height:7px;background:linear-gradient(to right,' + it.colors.join(',') + ')"></div><div style="display:flex;justify-content:space-between;font-size:11px"><span>' +
       F.util.num(it.domain[0]) + '</span><span>' + F.util.num(it.domain[1]) + '</span></div></div>';
   };
   L.raster_classes = function (it) {

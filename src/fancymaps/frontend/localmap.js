@@ -3,7 +3,7 @@
   'use strict';
   const F = root.FancyMaps = root.FancyMaps || {};
   const L = F.localmap = F.localmap || {};
-  const ID = 'fm-local', POS = '#2e8b57', NEG = '#c0392b';
+  const ID = 'fm-local', POS = '#0072b2', NEG = '#d55e00';
 
   /** Removes the points and their legend. */
   L.clear = () => {

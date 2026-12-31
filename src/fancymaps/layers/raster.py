@@ -220,6 +220,8 @@ class Raster(Layer):
         """Everything the page needs."""
         west, south, east, north = self.bounds
         hidden = {} if self.visible else {"visible": False}
+        # classes keep their colours: no blending between pixels
+        crisp = {"raster-resampling": "nearest"} if self.item["type"] == "raster_classes" else {}
         return {**hidden, "id": self.name, "type": "raster", "popup": [], "url": _png(self.image), "opacity": self.opacity,
                 "coordinates": [[west, north], [east, north], [east, south], [west, south]],
-                "paint": {"raster-opacity": self.opacity, "raster-fade-duration": 0}}
+                "paint": {"raster-opacity": self.opacity, "raster-fade-duration": 0, **crisp}}

@@ -67,7 +67,7 @@
     }
     /** Headings above the rows. */
     head() {
-      return '<div style="display:flex;justify-content:flex-end;gap:6px;font-size:10px;color:#777;padding:0 6px 2px"><span data-role="scale" style="flex:1"></span><span>' + F.t('rank.rank') + '</span></div>';
+      return '<div style="display:flex;justify-content:flex-end;gap:6px;font-size:12px;color:#777;padding:0 6px 2px"><span data-role="scale" style="flex:1"></span><span>' + F.t('rank.rank') + '</span></div>';
     }
     bind() {
       this.onChange(['level', 'by', 'weight', 'method', 'per'], (role, value) => {
@@ -121,9 +121,9 @@
     rowHtml(entry, i) {
       const r = entry.row, v = this.value(r), title = r.name + (r.parent ? ', ' + r.parent : '');
       return '<div data-i="' + i + '" data-id="' + F.util.esc(r.id) + '" data-value="' + v + '" title="' + F.util.esc(title) + '" style="position:absolute;left:0;right:0;top:' + i * ROW + 'px;height:' + ROW + 'px;box-sizing:border-box;padding:2px 6px;cursor:pointer;' +
-        (i === this.state.highlight ? 'background:#fff3c4' : '') + '"><div style="display:flex;gap:6px;font-size:11px;color:#444;white-space:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis"><b>' + entry.shown + '.</b> ' +
+        (i === this.state.highlight ? 'background:#fff3c4' : '') + '"><div style="display:flex;gap:6px;font-size:12px;color:#444;white-space:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis"><b>' + entry.shown + '.</b> ' +
         F.util.esc(r.name) + (r.parent ? ' <span style="color:#777">' + F.util.esc(r.parent) + '</span>' : '') + '</span><b>' + this.format(v) + '</b><span style="min-width:34px;text-align:right;color:#888">#' + entry.rank + '</span></div>' +
-        '<div style="height:8px;background:#eef1f4;border-radius:3px;overflow:hidden"><div style="width:' + (100 * Math.abs(v)) / this.max + '%;height:100%;background:' + (v < 0 ? '#2e8b57' : '#3a6ea8') + '"></div></div></div>';
+        '<div style="height:8px;background:#eef1f4;border-radius:3px;overflow:hidden"><div style="width:' + (100 * Math.abs(v)) / this.max + '%;height:100%;background:' + (v < 0 ? '#0072b2' : '#3a6ea8') + '"></div></div></div>';
     }
     draw() {
       const list = this.$('list');

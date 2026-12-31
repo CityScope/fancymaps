@@ -22,7 +22,7 @@
     var head = document.getElementById('layer-switcher-head'), old = document.getElementById('layer-switcher-toggle');
     if (!head || !old || document.getElementById('layer-controls-toggle')) return;
     var st = document.createElement('style');
-    st.textContent = '#layer-controls-toggle{border:1px solid #ccc;background:#f4f4f4;border-radius:3px;font:11px sans-serif;padding:2px 6px;cursor:pointer}#layer-switcher.legend-collapsed #layer-controls-toggle{display:none}';
+    st.textContent = '#layer-controls-toggle{border:1px solid #ccc;background:#f4f4f4;border-radius:3px;font:12px sans-serif;padding:2px 6px;cursor:pointer}#layer-switcher.legend-collapsed #layer-controls-toggle{display:none}';
     document.head.appendChild(st);
     var ctl = document.createElement('button'); ctl.id = 'layer-controls-toggle'; ctl.type = 'button'; ctl.title = __T("layers.hide_controls"); ctl.innerHTML = '&#9652;';
     ctl.onclick = function() { window.__layerPanel('controls'); };

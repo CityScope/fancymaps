@@ -3,11 +3,11 @@
   'use strict';
   const F = root.FancyMaps = root.FancyMaps || {};
   const B = F.corbars = F.corbars || {};
-  const POS = '#2e8b57', NEG = '#c0392b';
+  const POS = '#0072b2', NEG = '#d55e00';
   B.SIDES = root.__SIDES;
   const pct = (v) => (100 * v).toFixed(0) + '%';
   const track = (inner) => '<div style="background:#e8ecf1;border-radius:3px;height:12px;position:relative"><div style="position:absolute;left:50%;width:1px;height:12px;background:#888"></div>' + inner + '</div>';
-  const text = (t) => '<div data-role="value" style="font-size:10px;color:#555">' + t + '</div>';
+  const text = (t) => '<div data-role="value" style="font-size:12px;color:#555">' + t + '</div>';
 
   /** A plain or controlled correlation: from the middle, green above zero, red below. */
   B.signed = (value, end, colour) => {

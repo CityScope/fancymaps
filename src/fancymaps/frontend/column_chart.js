@@ -5,7 +5,7 @@
   const W = 350, H = 190, L = 40, R = 14, T = 16, B = 26;
   const text = (x, y, s, anchor, weight) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '"' + (weight ? ' font-weight="700"' : '') + '>' + F.util.esc(s) + '</text>';
   const grid = (y, label) => '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#8884" />' + text(L - 4, y + 3, label, 'end');
-  const svg = (body) => '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;font:9.5px sans-serif;fill:currentColor">' + body + '</svg>';
+  const svg = (body) => '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;font:11.5px sans-serif;fill:currentColor">' + body + '</svg>';
   const yTicks = (top, percent) => [0, 0.5, 1].map((t) => grid(H - B - t * (H - B - T), F.util.num(t * top) + (percent ? '%' : ''))).join('');
 
   class ColumnChart extends F.Panel {
@@ -49,7 +49,7 @@
       const views = numeric ? '<select data-role="view">' + F.util.options([['bars', F.t('dist.histogram')], ['cumulative', F.t('chart.cumulative')]], this.state.view) + '</select>' : '';
       this.element.innerHTML = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + F.util.esc(title) + '</b>' + views + '</div>' +
         (!rows.length ? '<div>' + F.util.esc(F.t('common.nodata')) + '</div>' : !numeric ? this.categories(rows, s) : this.state.view === 'cumulative' ? this.cumulative(rows, s) : this.histogram(rows, s)) +
-        '<div style="font-size:10px">' + F.util.esc(this.options.weight ? F.util.label(this.options.weight) : F.t('chart.count')) + '</div>';
+        '<div style="font-size:11px">' + F.util.esc(this.options.weight ? F.util.label(this.options.weight) : F.t('chart.count')) + '</div>';
       this.onChange(['view'], (role, value) => { this.state.view = value; this.render(); });
     }
     categories(rows, s) {

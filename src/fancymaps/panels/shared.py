@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Tuple
 
 SHARED = Path(__file__).resolve().parents[1] / "frontend" / "shared"
-PAGE_FILES = ("shared/phone.js", "phone.js", "shared/bar.js", "shared/dark.js", "shared/symbolsize.js", "shared/credits.js")   #: phone layout, control bar, dark mode, size of the labels and credits of every page, in load order
+PAGE_FILES = ("shared/phone.js", "phone.js", "shared/bar.js", "shared/dark.js", "shared/symbolsize.js", "shared/uisize.js", "shared/credits.js", "shared/selects.js")   #: phone layout, control bar, dark mode, size of the labels, size of the panel text, credits and dropdown lists of every page, in load order
 
 
 @lru_cache(maxsize=None)

@@ -185,6 +185,25 @@ def test_a_click_below_the_ground_and_arrows_in_dark(page):
     page.click("[data-role=dark]")
 
 
+def test_chart_and_section_text_is_readable(page):
+    page.evaluate("fancymap.setColor('height_m')")
+    page.click("[data-role=chart]")
+    size = """(q) => { const s = document.querySelector(q);
+      return parseFloat(getComputedStyle(s).fontSize) * s.getBoundingClientRect().width / s.viewBox.baseVal.width; }"""
+    assert page.evaluate(size, "[data-window=chart] svg") >= 11
+    page.click("[data-window=chart] .fm-window-head button")
+
+
+def test_dark_switches_the_basemap_while_tiles_load(page):
+    page.evaluate("window.asked = []; window.was = FancyMaps.basemap.set; FancyMaps.basemap.set = (m, k) => asked.push(k);"
+                  "window.loaded = fancymap.map.isStyleLoaded; fancymap.map.isStyleLoaded = () => false; 0")
+    page.click("[data-role=dark]")
+    page.wait_for_timeout(200)
+    assert page.evaluate("asked") == ["dark"]
+    page.click("[data-role=dark]")
+    page.evaluate("FancyMaps.basemap.set = was; fancymap.map.isStyleLoaded = loaded; 0")
+
+
 def test_an_empty_map_takes_panels_and_views_of_the_camera(page, tmp_path):
     path = fm.Map(basemap=EMPTY).save(tmp_path / "empty.html")
     tab = page.context.browser.new_page()

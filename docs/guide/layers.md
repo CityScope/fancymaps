@@ -43,6 +43,8 @@ Every layer takes these arguments. `Raster` also takes `info` and `visible`.
 
 The controls are added by themselves when a layer needs them.
 
+**Size.** Under the background map two sliders: "Text and icon size" (map labels and icons, 50 to 250 %) and "Panel text size" (panels, graphs, popups and lists, 70 to 200 %). The browser keeps both.
+
 **Languages.** The language button offers only the languages that have every text of the map. Translations of the map's own texts: `Map(texts={"es": {"Schools": "Escuelas"}})`; the texts it needs: `m.own_texts()`.
 
 ## Lines

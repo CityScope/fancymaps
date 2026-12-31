@@ -14,7 +14,7 @@
       if (more) return more.call(this, it);
       const esc = F.util.esc, scale = it.type === 'ramp' && it.domain && it.digits == null ? F.util.scaled(it.domain, it.unit) : { unit: it.unit, by: 1 };
       const num = (v) => (it.digits != null ? v.toFixed(it.digits) : F.util.num(v / scale.by));
-      const ticks = (d) => '<div style="display:flex;justify-content:space-between;font-size:8.5px"><span>' + num(d[0]) + '</span>' +
+      const ticks = (d) => '<div style="display:flex;justify-content:space-between;font-size:11px"><span>' + num(d[0]) + '</span>' +
         (d.length > 2 ? '<span>' + num(d[1]) + '</span>' : '') + '<span>' + num(d[d.length - 1]) + '</span></div>';
       let body = '';
       if (it.type === 'categories') {
@@ -28,7 +28,7 @@
       } else if (it.type === 'circles') {
         const [lo, hi] = it.domain || [0, 1], color = (it.colors || ['#888'])[0];
         body = '<div style="display:flex;align-items:flex-end;gap:7px;margin-top:3px">' + (it.sizes || [[6, lo], [18, (lo + hi) / 2], [30, hi]]).map(([px, v]) =>
-          '<div style="display:flex;flex-direction:column;align-items:center;min-width:30px"><div style="width:' + px + 'px;height:' + px + 'px;border-radius:50%;background:' + color + '"></div><span style="font-size:8.5px;margin-top:4px">' + F.util.num(v) + '</span></div>').join('') + '</div>';
+          '<div style="display:flex;flex-direction:column;align-items:center;min-width:30px"><div style="width:' + px + 'px;height:' + px + 'px;border-radius:50%;background:' + color + '"></div><span style="font-size:11.5px;margin-top:4px">' + F.util.num(v) + '</span></div>').join('') + '</div>';
       } else {
         const colors = it.type === 'opacity' ? ['rgba(80,80,80,.12)', 'rgba(80,80,80,.92)'] : it.colors || F.colorby.RDYLGN;
         const domain = it.domain || [0, 1], span = domain[1] - domain[0] || 1;
@@ -49,7 +49,7 @@
       const [lo, hi] = it.domain, at = (v) => (100 * (v - lo)) / (hi - lo || 1);
       const marks = it.limits.map((v) => '<span style="position:absolute;left:' + at(v).toFixed(1) + '%;transform:translateX(-50%);font-weight:700">' + num(v) + '</span>').join('');
       const near = (v) => it.limits.some((l) => Math.abs(at(l) - at(v)) < 22);
-      return '<div style="position:relative;height:11px;font-size:8.5px">' + (near(lo) ? '' : '<span style="position:absolute;left:0">' + num(lo) + '</span>') + marks +
+      return '<div style="position:relative;height:14px;font-size:11px">' + (near(lo) ? '' : '<span style="position:absolute;left:0">' + num(lo) + '</span>') + marks +
         (near(hi) ? '' : '<span style="position:absolute;right:0">' + num(hi) + '</span>') + '</div>';
     }
     template() { return '<div class="fm-legend-box" data-role="box" style="display:none"></div>'; }

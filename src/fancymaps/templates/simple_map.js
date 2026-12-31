@@ -25,8 +25,8 @@
   let light = cfg.basemapKey || cfg.style;
   F.on('basemap', (key) => { if (key !== 'dark') light = key; });
   F.dark.watch((on) => {
-    const put = () => F.basemap.set(map, on ? 'dark' : light);
-    if (map.isStyleLoaded()) put(); else map.once('load', put);
+    // not map.isStyleLoaded(): it is false while any tile loads, and 'load' fires only once
+    F.page.ready.then(() => F.basemap.set(map, on ? 'dark' : light));
   });
   const add = (layer, data) => {
     const id = 'fm:' + layer.id;

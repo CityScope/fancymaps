@@ -37,7 +37,9 @@ function __niceEdges(lo, hi, n) {
   return edges;
 }
 // Texts of numbers in one unit (all in k, or none).
-function __sameUnit(values) {
+// With the column of the values, a page's window.__columnText(column, value) writes those it knows (units, currency).
+function __sameUnit(values, column) {
+  if (column && typeof window !== 'undefined' && window.__columnText && values.length && window.__columnText(column, values[0]) != null) return values.map(function(v) { return window.__columnText(column, v); });
   var top = Math.max.apply(null, values.map(Math.abs)), s = top >= 1e9 ? [1e9, 'G'] : top >= 1e6 ? [1e6, 'M'] : top >= 1e4 ? [1e3, 'k'] : [1, ''];
   return values.map(function(v) { return v === 0 ? '0' : (+(v / s[0]).toPrecision(3)).toLocaleString('en-US', {maximumFractionDigits: 6}) + s[1]; });
 }

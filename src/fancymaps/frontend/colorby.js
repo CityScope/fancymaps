@@ -5,7 +5,7 @@
   const C = F.colorby = F.colorby || {};
   /** Red - yellow - green, low to high. */
   C.RDYLGN = ['#a50026', '#d73027', '#f46d43', '#fdae61', '#fee08b', '#ffffbf', '#d9ef8b', '#a6d96a', '#66bd63', '#1a9850', '#006837'];
-  C.CATEGORICAL = ['#2a6fdb', '#e07b1a', '#2e8b57', '#c0392b', '#7b4fb3', '#8c6d3f', '#d64f92', '#4a8a96'];
+  C.CATEGORICAL = ['#2a6fdb', '#e07b1a', '#0072b2', '#d55e00', '#7b4fb3', '#8c6d3f', '#d64f92', '#4a8a96'];
 
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');

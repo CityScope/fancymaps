@@ -86,6 +86,7 @@ text.in_view,in view,a la vista,a la vista,ikusgai,im Ausschnitt,à l’écran,�
 dark.on,Dark mode,Modo oscuro,Mode fosc,Modu iluna,Dunkelmodus,Mode sombre,Modo escuro,Koyu mod,Тёмный режим,Chế độ tối,深色模式,ダークモード,الوضع الداكن,מצב כהה
 dark.off,Light mode,Modo claro,Mode clar,Modu argia,Heller Modus,Mode clair,Modo claro,Açık mod,Светлый режим,Chế độ sáng,浅色模式,ライトモード,الوضع الفاتح,מצב בהיר
 symbols.size,Text and icon size,Tamaño de textos e iconos,Mida de textos i icones,Testuen eta ikonoen tamaina,Größe von Text und Symbolen,Taille des textes et icônes,Tamanho de textos e ícones,Metin ve simge boyutu,Размер текста и значков,Cỡ chữ và biểu tượng,文字和图标大小,文字とアイコンの大きさ,حجم النصوص والأيقونات,גודל טקסט וסמלים
+panels.size,Panel text size,Tamaño del texto de los paneles,Mida del text dels panells,Paneletako testuaren tamaina,Textgröße der Bedienfelder,Taille du texte des panneaux,Tamanho do texto dos painéis,Panel metin boyutu,Размер текста панелей,Cỡ chữ bảng điều khiển,面板文字大小,パネルの文字サイズ,حجم نص اللوحات,גודל הטקסט בלוחות
 common.yes,Yes,Sí,Sí,Bai,Ja,Oui,Sim,Evet,Да,Có,是,はい,نعم,כן
 common.no,No,No,No,Ez,Nein,Non,Não,Hayır,Нет,Không,否,いいえ,لا,לא
 common.nodata,No data,Sin datos,Sense dades,Daturik ez,Keine Daten,Aucune donnée,Sem dados,Veri yok,Нет данных,Không có dữ liệu,无数据,データなし,لا توجد بيانات,אין נתונים

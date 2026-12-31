@@ -9,7 +9,7 @@ import pandas as pd
 
 #: red - yellow - green, low to high (as in the browser)
 RDYLGN = ("#a50026", "#d73027", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#d9ef8b", "#a6d96a", "#66bd63", "#1a9850", "#006837")
-CATEGORICAL = ("#2a6fdb", "#e07b1a", "#2e8b57", "#c0392b", "#7b4fb3", "#8c6d3f", "#d64f92", "#4a8a96")
+CATEGORICAL = ("#2a6fdb", "#e07b1a", "#0072b2", "#d55e00", "#7b4fb3", "#8c6d3f", "#d64f92", "#4a8a96")
 #: colours of a few categories that stay apart for colour-blind readers (Okabe and Ito)
 SAFE_COLORS = ("#0072b2", "#e69f00", "#009e73", "#cc79a7", "#56b4e9", "#d55e00", "#f0e442", "#000000")
 MISSING = "#999999"

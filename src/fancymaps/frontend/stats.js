@@ -118,7 +118,7 @@
           if (p.min == null || p.max == null) continue;
           const row = F.util.el('div', { class: 'fm-row' }, '<label>' + F.util.esc(p.label ? F.t(p.label) : F.util.label(key)) + ' <b>' + p.value + '</b>' +
             '<input type="range" data-param="' + col.name + '.' + key + '" min="' + p.min + '" max="' + p.max + '" step="' + (p.step || 'any') + '" value="' + p.value + '" style="width:100%">' +
-            '<span style="display:flex;justify-content:space-between;font-size:10px;color:#666"><span>' + p.min + '</span><span>' + p.max + '</span></span></label>');
+            '<span style="display:flex;justify-content:space-between;font-size:12px;color:#666"><span>' + p.min + '</span><span>' + p.max + '</span></span></label>');
           row.querySelector('input').addEventListener('input', (e) => {
             row.querySelector('b').textContent = e.target.value;
             F.sample.setParam(col.name, key, parseFloat(e.target.value));

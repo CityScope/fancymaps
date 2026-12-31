@@ -91,6 +91,7 @@
     }
     pick() {
       this.clear();
+      if (F.phone.is()) F.emit('window', this.window);   // the other sheets would cover the map to click
       this.state.picking = true;
       this.button.classList.add('on');
       F.page.picking = true;
@@ -156,7 +157,7 @@
       if (times > 1.2 || times < 0.8) body += '<text x="' + (W - R) + '" y="' + (H - 3) + '" text-anchor="end">×' + F.util.num(times) + ' ↕</text>';
       this.element.innerHTML = '<label>' + F.util.esc(F.t('section.width')) + ' <select data-role="width">' +
         F.util.options(this.options.widths.map((w) => [String(w), w + ' m']), String(this.state.width)) + '</select></label>' +
-        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="display:block;width:100%;font:10px sans-serif;fill:currentColor">' + body + '</svg>';
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="display:block;width:100%;font:11.5px sans-serif;fill:currentColor">' + body + '</svg>';
       this.onChange(['width'], (role, value) => { this.state.width = +value; this.render(); });
     }
   }

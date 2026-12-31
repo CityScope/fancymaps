@@ -40,6 +40,7 @@
       open = node;
     } else {
       open = new window.maplibregl.Popup({ maxWidth: '320px' }).setLngLat(lngLat).setDOMContent(node).addTo(map);
+      if (P.kit) P.kit.draggable(open);
     }
     return node;
   };

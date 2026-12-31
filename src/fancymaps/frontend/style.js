@@ -16,7 +16,7 @@
 .fm-track{flex:1;background:#eef1f4;border-radius:4px;overflow:hidden}
 .fm-fill{height:100%;border-radius:4px}
 .fm-controls-box{position:absolute;bottom:64px;right:20px;z-index:1000;background:#fff;padding:8px 10px;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.35);font:11.5px sans-serif;width:230px;max-height:75vh;overflow-y:auto;box-sizing:border-box}
-.fm-controls-box label.fm-title{display:block;font-weight:600;color:#444;margin-bottom:2px;font-size:11px}
+.fm-controls-box label.fm-title{display:block;font-weight:600;color:#444;margin-bottom:2px;font-size:12px}
 .fm-controls-box select,.fm-controls-box input[type=range]{width:100%;padding:3px 5px;border:1px solid #d5d9de;border-radius:4px;background:#f9fafb;font:11.5px sans-serif;color:#222;box-sizing:border-box}
 .fm-controls-box .fm-field{margin-bottom:5px}
 .fm-controls-box .fm-check{display:flex;align-items:center;gap:5px;color:#333;cursor:pointer;margin-bottom:4px}
@@ -27,8 +27,8 @@
 .fm-seg button[aria-pressed=true]{background:#3a6ea8;color:#fff;font-weight:600}
 .fm-note{color:#555;line-height:1.4;margin-top:4px;white-space:pre-line}
 .fm-controls-box .fm-divider{margin:6px 0;border-top:1px solid #e5e8eb}
-.fm-legend-box{position:absolute;top:20px;right:20px;z-index:900;background:#fff;padding:5px 9px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.3);font:11px sans-serif;width:min(172px,80vw);box-sizing:border-box}
-.fm-legend-box h4{margin:0;font:600 11px sans-serif}
+.fm-legend-box{position:absolute;top:20px;right:20px;z-index:900;background:#fff;padding:5px 9px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.3);font:12px sans-serif;width:min(172px,80vw);box-sizing:border-box}
+.fm-legend-box h4{margin:0;font:600 12px sans-serif}
 .fm-legend-box .fm-item+.fm-item{margin-top:5px}
 .fm-legend-box .fm-item-layer{display:flex;align-items:center;gap:6px}
 .fm-legend-box .fm-item-layer+.fm-item-layer{margin-top:2px}
@@ -40,7 +40,7 @@
 .fm-card-row{display:flex;justify-content:space-between;gap:12px}
 .fm-card-item{display:flex;justify-content:space-between;gap:8px;padding:3px 4px;border-radius:5px;cursor:pointer}
 .fm-card-item:hover{background:#eef3fa}
-.fm-info{width:14px;height:14px;border-radius:50%;border:1px solid #b8bec6;background:#fff;color:#667;font:italic 10px serif;line-height:12px;padding:0;cursor:pointer;vertical-align:middle}
+.fm-info{width:14px;height:14px;border-radius:50%;border:1px solid #b8bec6;background:#fff;color:#667;font:italic 12px serif;line-height:12px;padding:0;cursor:pointer;vertical-align:middle}
 .fm-menu{position:absolute;z-index:100000;background:#fff;border:1px solid #ccc;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.3);padding:4px 0;min-width:130px;max-height:70vh;overflow:auto;font:13px sans-serif}
 .fm-menu div{padding:6px 12px;cursor:pointer}
 .fm-menu div:hover{background:#eef3fa}

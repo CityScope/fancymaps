@@ -55,7 +55,7 @@
       return fixed || F.math.edges(F.sample.column(by), F.sample.weight(), this.options.bins || 11, rows);
     }
     binLabels(edges, fixed) {
-      const n = edges.length - 1, texts = __sameUnit(edges);
+      const n = edges.length - 1, texts = __sameUnit(edges, this.state.by);
       const text = (k) => {
         if (fixed && edges[k + 1] - edges[k] < 0.01) return texts[k];   // a bin of one value (zero, say)
         const lo = fixed && k > 0 && edges[k] - edges[k - 1] < 0.01 ? texts[k - 1] : texts[k];
@@ -128,7 +128,7 @@
       const [x0, x1] = ext('x'), ys = ext('y'), y0 = Math.min(0, ys[0]), y1 = ys[1] > y0 ? ys[1] : y0 + 1;
       const W = 540, H = 280, L = 56, B = 40, T = 10, R = 16;
       const px = (x) => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - R), py = (y) => H - B - ((y - y0) / (y1 - y0)) * (H - B - T);
-      let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;font:11px sans-serif;fill:#444">';
+      let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;font:12px sans-serif;fill:#444">';
       for (const t of __niceTicks(y0, y1, 5)) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + py(t) + '" y2="' + py(t) + '" stroke="#e5e8eb"/><text x="' + (L - 5) + '" y="' + (py(t) + 4) + '" text-anchor="end">' + F.util.num(t) + '</text>';
       for (const t of __niceTicks(x0, x1, 6)) svg += '<line x1="' + px(t) + '" x2="' + px(t) + '" y1="' + (H - B) + '" y2="' + (H - B + 4) + '" stroke="#888"/><text x="' + px(t) + '" y="' + (H - B + 16) + '" text-anchor="middle">' + F.util.num(t) + '</text>';
       lines.forEach((pts, i) => {
@@ -136,7 +136,7 @@
         for (const p of pts) svg += '<circle cx="' + px(p.x).toFixed(1) + '" cy="' + py(p.y).toFixed(1) + '" r="3.5" fill="' + SIDES[i] + '"><title>' + F.util.num(p.x) + ' · ' + F.util.num(p.y) + '</title></circle>';
       });
       return svg + '<text x="' + (L + W - R) / 2 + '" y="' + (H - 5) + '" text-anchor="middle">' + F.util.esc(this.label(series[0].by)) + '</text></svg>' +
-        '<div style="font-size:11px;color:#444"><b>' + F.util.esc(this.label(series[0].of)) + '</b></div>';
+        '<div style="font-size:12px;color:#444"><b>' + F.util.esc(this.label(series[0].of)) + '</b></div>';
     }
   }
   F.Distribution = F.panels.distribution = Distribution;

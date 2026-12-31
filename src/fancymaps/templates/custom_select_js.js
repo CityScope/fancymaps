@@ -26,6 +26,15 @@
 .__csel-on { margin: 0; flex: 0 0 auto; cursor: pointer; }
 .__csel-item { padding: 4px 8px; cursor: pointer; white-space: nowrap; }
 .__csel-filter { position: sticky; top: 0; z-index: 1; display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 5px 8px; border: 0; border-bottom: 1px solid #ddd; font: 12px sans-serif; outline: none; background: #fafbff; }
+.__csel-head { position: sticky; top: 0; z-index: 1; background: inherit; }
+.__csel-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid rgba(110,125,145,.3); }
+.__csel-tab { padding: 3px 9px; border: 1px solid rgba(110,125,145,.55); border-radius: 12px; cursor: pointer; white-space: nowrap; font-size: 12px; line-height: 1.4; user-select: none; }
+.__csel-tab[aria-selected=true] { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+.__csel-list.__csel-tabbed { width: 100%; min-width: min(240px, 80vw); max-height: min(360px, 60vh); }
+.__csel-tabbed .__csel-item { white-space: normal; }
+.ptlos-mobile .__csel-tab { padding: 7px 13px; border-radius: 18px; font-size: 14px; }
+.ptlos-mobile .__csel-tabbed .__csel-item { padding: 9px 10px; }
+.__csel-btn:focus-visible, .__csel-tab:focus-visible, .__csel-item:focus-visible { outline: 2px solid #2b6cb0; outline-offset: -2px; }
 .__csel-item.__csel-sel { background: #eef2ff; font-weight: 600; }
 .__csel-item:hover { background: #e5edff; }
 </style>
@@ -84,6 +93,9 @@
     list.className = '__csel-list';
     wrap.appendChild(btn);
     wrap.appendChild(list);
+    sel.tabIndex = -1;   // the box takes the keyboard focus, not the hidden select
+    btn.tabIndex = 0; btn.setAttribute('role', 'button'); btn.setAttribute('aria-haspopup', 'listbox');
+    function close() { list.classList.remove(OPEN_CLASS); btn.focus(); }
 
     // A select whose first option is "none" (Opacity by): the "none" option is replaced by a checkbox left of the box that switches the setting on and off, remembering the chosen column.
     var hasNone = sel.options.length > 1 && sel.options[0].value === 'none';
@@ -116,6 +128,9 @@
 
     function buildList() {
       list.innerHTML = '';
+      list.classList.remove('__csel-tabbed');
+      list.__cselFilter = null;
+      var topics = [], picked = hasNone ? current() : sel.selectedIndex, first = null;
       // Column dropdowns: simplified list unless "Extended census" is on, ordered by relevance.
       var order = Array.prototype.map.call(sel.options, function(o, i) { return i; });
       var vals = Array.prototype.map.call(sel.options, function(o) { return o.value; });
@@ -133,6 +148,12 @@
         var item = document.createElement('div');
         item.className = '__csel-item' + (i === sel.selectedIndex ? ' __csel-sel' : '');
         item.textContent = opt.textContent;
+        item.tabIndex = -1; item.setAttribute('role', 'option');
+        // `sel.__cselTopic(option)`, set by the page, names the topic of an option as [order, label]; none: listed under every topic.
+        var topic = sel.__cselTopic ? sel.__cselTopic(opt) : null;
+        item.__topic = topic ? topic[1] : null;
+        if (topic && !topics.some(function(t) { return t[1] === topic[1]; })) topics.push(topic);
+        if (i === picked) first = item.__topic;
         item.addEventListener('click', function(e) {
           e.preventDefault();   // inside a <label> the click would be forwarded to the hidden native select and open its list
           e.stopPropagation();
@@ -141,40 +162,93 @@
             syncLabel();
             sel.dispatchEvent(new Event('change', {bubbles: true}));
           }
-          list.classList.remove(OPEN_CLASS);
+          close();
         });
         list.appendChild(item);
       });
-      // A long list gets a text box on top: typing keeps the items (in their order, most relevant first) whose text contains it; Enter takes the first one left.
-      var items = list.querySelectorAll('.__csel-item');
-      if (items.length > 10) {
-        var fold = function(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
-        var box = document.createElement('input');
-        box.type = 'search'; box.className = '__csel-filter'; box.placeholder = 'Filter the columns...'; box.autocomplete = 'off';
-        list.insertBefore(box, list.firstChild);
-        var texts = Array.prototype.map.call(items, function(it) { return fold(it.textContent); });
-        box.addEventListener('input', function() {
-          var q = fold(box.value.trim()).split(/\s+/).filter(Boolean);
-          items.forEach(function(it, k) { it.style.display = q.every(function(w) { return texts[k].indexOf(w) >= 0; }) ? '' : 'none'; });
+      var items = Array.prototype.slice.call(list.querySelectorAll('.__csel-item'));
+      var head = document.createElement('div'); head.className = '__csel-head';
+      var tabs = [], on = null, box = null;
+      var fold = function(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+      function show() {   // the items of the topic that is on; a search looks in every topic
+        var q = box ? fold(box.value.trim()).split(/\s+/).filter(Boolean) : [];
+        items.forEach(function(it) {
+          var text = fold(it.textContent);
+          var ok = q.length ? q.every(function(w) { return text.indexOf(w) >= 0; }) : !tabs.length || !it.__topic || it.__topic === on;
+          it.style.display = ok ? '' : 'none';
         });
+        tabs.forEach(function(t) { var is = !q.length && t.__topic === on; t.setAttribute('aria-selected', String(is)); t.tabIndex = t.__topic === on ? 0 : -1; });
+      }
+      function pick(topic) { on = topic; if (box) box.value = ''; show(); }
+      if (items.length >= 8 && topics.length > 1) {
+        list.classList.add('__csel-tabbed');
+        var row = document.createElement('div'); row.className = '__csel-tabs'; row.setAttribute('role', 'tablist');
+        topics.sort(function(a, b) { return a[0] - b[0]; }).forEach(function(t) {
+          var tab = document.createElement('div'); tab.className = '__csel-tab'; tab.setAttribute('role', 'tab'); tab.textContent = t[1]; tab.__topic = t[1];
+          tab.addEventListener('click', function() { pick(t[1]); });
+          row.appendChild(tab); tabs.push(tab);
+        });
+        head.appendChild(row);
+        on = first || topics[0][1];
+      }
+      if (items.length > 10) {   // a long list gets a text box: typing keeps the items that contain it; Enter takes the first one left
+        box = document.createElement('input');
+        box.type = 'search'; box.className = '__csel-filter'; box.placeholder = 'Filter the columns...'; box.autocomplete = 'off';
+        head.appendChild(box);
+        box.addEventListener('input', show);
         box.addEventListener('keydown', function(e) {
-          if (e.key === 'Enter') { var f = Array.prototype.find.call(items, function(it) { return it.style.display !== 'none'; }); if (f) f.click(); e.preventDefault(); }
-          else if (e.key === 'Escape') list.classList.remove(OPEN_CLASS);
+          if (e.key === 'Enter') { var f = items.find(function(it) { return it.style.display !== 'none'; }); if (f) f.click(); e.preventDefault(); }
         });
         list.__cselFilter = box;
       }
+      if (head.firstChild) list.insertBefore(head, list.firstChild);
+      show();
     }
+
+    function openList() {   // never `open`: a page that loses it would call window.open
+      closeAll(null);
+      buildList();
+      list.classList.add(OPEN_CLASS);
+      fit();
+    }
+
+    function fit() {   // inside its scrolling panel: aligned to the right edge where it would stick out; scrolled up, never sideways
+      list.style.left = list.style.right = '';
+      var p = wrap.parentElement;
+      while (p && p !== document.body && !/auto|scroll/.test(getComputedStyle(p).overflowY)) p = p.parentElement;
+      var box = p && p !== document.body ? p.getBoundingClientRect() : {top: 0, right: window.innerWidth, bottom: window.innerHeight};
+      if (list.getBoundingClientRect().right > box.right) { list.style.left = 'auto'; list.style.right = '0'; }
+      var under = list.getBoundingClientRect().bottom - box.bottom;
+      if (under > 0 && p && p !== document.body) p.scrollTop += Math.min(under, Math.max(0, wrap.getBoundingClientRect().top - box.top));
+    }
+
+    list.addEventListener('keydown', function(e) {
+      var at = document.activeElement, shown = Array.prototype.filter.call(list.querySelectorAll('.__csel-item'), function(it) { return it.style.display !== 'none'; });
+      var tabs = Array.prototype.slice.call(list.querySelectorAll('.__csel-tab')), t = tabs.indexOf(at), k = shown.indexOf(at);
+      if (e.key === 'Escape') close();
+      else if (t >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { var to = tabs[(t + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; to.click(); to.focus(); }
+      else if ((e.key === 'Enter' || e.key === ' ') && (t >= 0 || k >= 0)) at.click();
+      else if (e.key === 'ArrowDown' && shown.length) shown[Math.min(k + 1, shown.length - 1)].focus();
+      else if (e.key === 'ArrowUp' && k >= 0) { var up = k ? shown[k - 1] : list.__cselFilter; if (up) up.focus(); }
+      else if (e.keyCode === 9) { list.classList.remove(OPEN_CLASS); btn.focus(); return; }
+      else return;
+      e.preventDefault(); e.stopPropagation();
+    });
+    btn.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowDown') return;
+      e.preventDefault(); e.stopPropagation();
+      openList();
+      var to = list.__cselFilter || list.querySelector('.__csel-item.__csel-sel:not([style*=none])') || list.querySelector('.__csel-item:not([style*=none])');
+      if (to) to.focus();
+    });
 
     btn.addEventListener('click', function(e) {
       e.preventDefault();   // inside a <label>, the click would otherwise activate the hidden native select and open its own list
       e.stopPropagation();
-      var willOpen = !list.classList.contains(OPEN_CLASS);
-      closeAll(null);
-      if (willOpen) {
-        buildList();
-        list.classList.add(OPEN_CLASS);
-        if (list.__cselFilter) setTimeout(function() { list.__cselFilter.focus(); }, 0);
-      }
+      if (list.classList.contains(OPEN_CLASS)) { closeAll(null); return; }
+      openList();
+      // no keyboard popping up over the list on touch screens
+      if (list.__cselFilter && !window.matchMedia('(pointer: coarse)').matches) setTimeout(function() { list.__cselFilter.focus(); }, 0);
     });
     list.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); });
 

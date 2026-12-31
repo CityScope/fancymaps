@@ -30,8 +30,8 @@ function __corSignedList(list, key, labels, nameHead, valueHead) {
     var x = Math.max(-1, Math.min(1, v[key])), pos = x >= 0;
     html += '<div style="margin:5px 0;"><div style="line-height:1.15;margin-bottom:2px;">' + (labels[v.name] || v.name) + '</div>' +
       '<div style="background:#e8ecf1;border-radius:3px;height:12px;position:relative;"><div style="position:absolute;left:50%;top:0;width:1px;height:12px;background:#888;"></div>' +
-      '<div style="position:absolute;top:0;height:12px;border-radius:3px;background:' + (pos ? '#2e8b57' : '#c0392b') + ';' + (pos ? 'left:50%;' : 'right:50%;') + 'width:' + (Math.abs(x) * 50).toFixed(0) + '%;"></div></div>' +
-      '<div style="font-size:10px;color:#555;">' + (pos ? '+' : '') + x.toFixed(2) + '</div></div>';
+      '<div style="position:absolute;top:0;height:12px;border-radius:3px;background:' + (pos ? '#0072b2' : '#d55e00') + ';' + (pos ? 'left:50%;' : 'right:50%;') + 'width:' + (Math.abs(x) * 50).toFixed(0) + '%;"></div></div>' +
+      '<div style="font-size:12px;color:#555;">' + (pos ? '+' : '') + x.toFixed(2) + '</div></div>';
   });
   return html;
 }
@@ -47,7 +47,7 @@ function __corShowLocal(v) {
   __corClearLocal();
   var L = v.local_map, f = L.lon.map(function(x, i) { return {type: 'Feature', properties: {i: L.influence[i]}, geometry: {type: 'Point', coordinates: [x, L.lat[i]]}}; });
   m.addSource('corLocalSrc', {type: 'geojson', data: {type: 'FeatureCollection', features: f}});
-  m.addLayer({id: 'corLocalLyr', type: 'circle', source: 'corLocalSrc', paint: {'circle-radius': ['interpolate', ['linear'], ['abs', ['get', 'i']], 0, 4, 1.5, 22], 'circle-color': ['case', ['>=', ['get', 'i'], 0], '#2e8b57', '#c0392b'], 'circle-opacity': 0.55, 'circle-stroke-width': 1, 'circle-stroke-color': '#fff'}});
+  m.addLayer({id: 'corLocalLyr', type: 'circle', source: 'corLocalSrc', paint: {'circle-radius': ['interpolate', ['linear'], ['abs', ['get', 'i']], 0, 4, 1.5, 22], 'circle-color': ['case', ['>=', ['get', 'i'], 0], '#0072b2', '#d55e00'], 'circle-opacity': 0.55, 'circle-stroke-width': 1, 'circle-stroke-color': '#fff'}});
 }
 //__PART 3
 // Ends of the bars: the biggest gain and effect of the variables that do not count people.
@@ -65,37 +65,37 @@ function __corBar(v, colour, o) {
   if (measure === 'gain') {
     var gw = Math.min(100, Math.max(0, v.gain) / gmax * 100);
     return '<div style="flex:1;"><div style="background:#e8ecf1;border-radius:3px;height:12px;"><div style="background:' + colour + ';border-radius:3px;height:12px;width:' + gw.toFixed(0) + '%;"></div></div>' +
-      '<div style="font-size:10px;color:#555;">+' + (100 * v.gain).toFixed(1) + o.r2 + '</div></div>';
+      '<div style="font-size:12px;color:#555;">+' + (100 * v.gain).toFixed(1) + o.r2 + '</div></div>';
   }
   if (measure === 'local' && v.local_influence) {   // (a column without the local fit shows its one effect for the whole area below) the effect of the variable at each place, as a factor of density's: the middle bar is the median, the pale band the 10th to 90th percentile of the people
     var q = v.local_influence;
-    if (!q) return '<div style="flex:1;font-size:10px;color:#888;">&ndash;</div>';
+    if (!q) return '<div style="flex:1;font-size:12px;color:#888;">&ndash;</div>';
     var cl = function(x) { return Math.max(-1.5, Math.min(1.5, x)); }, at = function(x) { return Math.max(0, Math.min(100, 50 + cl(x) / imax * 50)); };
     var lo = at(q[0]), hi = at(q[2]), md = at(q[1]);
     return '<div style="flex:1;"><div style="background:#e8ecf1;border-radius:3px;height:12px;position:relative;"><div style="position:absolute;left:50%;top:0;width:1px;height:12px;background:#888;"></div>' +
       '<div style="position:absolute;top:3px;height:6px;border-radius:3px;background:' + colour + ';opacity:.3;left:' + Math.min(lo, hi).toFixed(0) + '%;width:' + Math.abs(hi - lo).toFixed(0) + '%;"></div>' +
-      '<div style="position:absolute;top:0;height:12px;border-radius:3px;background:' + (o.two ? colour : q[1] >= 0 ? '#2e8b57' : '#c0392b') + ';left:' + Math.min(50, md).toFixed(0) + '%;width:' + Math.abs(md - 50).toFixed(0) + '%;"></div></div>' +
-      '<div style="font-size:10px;color:#555;">' + (q[1] >= 0 ? '+' : '') + q[1].toFixed(2) + o.times + (v.local_map ? ' (' + q[0].toFixed(2) + o.to + (q[2] >= 0 ? '+' : '') + q[2].toFixed(2) + ')' : '') + (v.local_km ? ' &middot; ' + v.local_km + ' km' : '') + (v.local_positive >= 0.005 && v.local_positive < 0.995 ? ' &middot; ' + o.positive(o.share(v.local_positive)) : '') + '</div></div>';   // the sign says it when it is the same everywhere
+      '<div style="position:absolute;top:0;height:12px;border-radius:3px;background:' + (o.two ? colour : q[1] >= 0 ? '#0072b2' : '#d55e00') + ';left:' + Math.min(50, md).toFixed(0) + '%;width:' + Math.abs(md - 50).toFixed(0) + '%;"></div></div>' +
+      '<div style="font-size:12px;color:#555;">' + (q[1] >= 0 ? '+' : '') + q[1].toFixed(2) + o.times + (v.local_map ? ' (' + q[0].toFixed(2) + o.to + (q[2] >= 0 ? '+' : '') + q[2].toFixed(2) + ')' : '') + (v.local_km ? ' &middot; ' + v.local_km + ' km' : '') + (v.local_positive >= 0.005 && v.local_positive < 0.995 ? ' &middot; ' + o.positive(o.share(v.local_positive)) : '') + '</div></div>';   // the sign says it when it is the same everywhere
   }
   var inf = Math.max(-1.5, Math.min(1.5, v.influence)), iw = Math.min(50, Math.abs(inf) / imax * 50), pos = inf >= 0;
   return '<div style="flex:1;"><div style="background:#e8ecf1;border-radius:3px;height:12px;position:relative;"><div style="position:absolute;left:50%;top:0;width:1px;height:12px;background:#888;"></div>' +
-    '<div style="position:absolute;top:0;height:12px;border-radius:3px;background:' + (o.two ? colour : pos ? '#2e8b57' : '#c0392b') + ';' + (pos ? 'left:50%;' : 'right:50%;') + 'width:' + iw.toFixed(0) + '%;"></div></div>' +
-    '<div style="font-size:10px;color:#555;">' + (pos ? '+' : '') + v.influence.toFixed(2) + o.times + '</div></div>';
+    '<div style="position:absolute;top:0;height:12px;border-radius:3px;background:' + (o.two ? colour : pos ? '#0072b2' : '#d55e00') + ';' + (pos ? 'left:50%;' : 'right:50%;') + 'width:' + iw.toFixed(0) + '%;"></div></div>' +
+    '<div style="font-size:12px;color:#555;">' + (pos ? '+' : '') + v.influence.toFixed(2) + o.times + '</div></div>';
 }
 //__PART 4
 // How much of the population the variable can be read for: the share of the people with a value at medium or high resolution (the cells the model uses; a value spread down from a coarse
 // polygon says nothing about the cells inside it), or with a value at all when the variable has no resolution label. The dot is green from 80 %, amber from 50 %.
 function __coverChip(v, pct, words) {
   if (v.cover_ok == null) return '';
-  var c = v.cover_ok, col = c >= 0.8 ? '#2e8b57' : c >= 0.5 ? '#d89b00' : '#c0392b';
+  var c = v.cover_ok, col = c >= 0.8 ? '#0072b2' : c >= 0.5 ? '#d89b00' : '#d55e00';
   var tip = words();
-  return ' <span title="' + tip + '" style="font-size:10px;color:#666;white-space:nowrap;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + col + ';margin:0 2px 0 4px;"></span>' + pct(c) + '</span>';
+  return ' <span title="' + tip + '" style="font-size:12px;color:#666;white-space:nowrap;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + col + ';margin:0 2px 0 4px;"></span>' + pct(c) + '</span>';
 }
 //__PART 5
 // The sticky heading with the ends of the scale.
 function __corHead(nameHead, valueHead, ends) {
   var html = '<div style="display:flex;gap:8px;font-weight:600;color:#555;margin:2px 0;"><div style="flex:1.3;">' + nameHead + '</div><div style="flex:2;">' + valueHead + '</div></div>';
-  html = '<div style="position:sticky;top:0;z-index:2;background:#fff;padding-bottom:3px;">' + html + '<div style="display:flex;gap:8px;font-size:10.5px;color:#555;font-variant-numeric:tabular-nums;"><div style="flex:1.3;"></div><div style="flex:2;"><div style="display:flex;justify-content:space-between;">' +
+  html = '<div style="position:sticky;top:0;z-index:2;background:#fff;padding-bottom:3px;">' + html + '<div style="display:flex;gap:8px;font-size:12px;color:#555;font-variant-numeric:tabular-nums;"><div style="flex:1.3;"></div><div style="flex:2;"><div style="display:flex;justify-content:space-between;">' +
     ends.map(function(e) { return '<span style="flex:1;text-align:' + (e === ends[0] ? 'left' : e === ends[2] ? 'right' : 'center') + ';">' + e + '</span>'; }).join('') + '</div><div style="height:4px;border:solid #999;border-width:0 1px 1px 1px;background:linear-gradient(#999,#999) center/1px 100% no-repeat;"></div></div></div></div>';
   return html;
 }

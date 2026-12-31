@@ -22,7 +22,7 @@ def _continuous_legend_html(div_id: str, title: str, colormap: Any) -> str:
       <div style="font-weight:600;margin-bottom:4px;">{title}</div>
       <div style="width:140px;height:12px;background:linear-gradient(to right, {gradient});
                   border:1px solid #999;"></div>
-      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:2px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:2px;">
         <span>{vmin:.3g}</span><span>{vmax:.3g}</span>
       </div>
     </div>
@@ -37,7 +37,7 @@ def _categorical_legend_html(
         f'<div style="display:flex;align-items:center;margin:2px 0;">'
         f'<span style="width:12px;height:12px;background:{color};display:inline-block;'
         f'margin-right:6px;border:1px solid #999;"></span>'
-        f'<span style="font-size:11px;">{cat}</span></div>'
+        f'<span style="font-size:12px;">{cat}</span></div>'
         for cat, color in categories.items()
     )
     return f"""

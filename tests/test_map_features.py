@@ -120,6 +120,7 @@ def test_raster_array_is_resampled_to_mercator():
     assert middle_lat > 35
     assert sum(raster.legend_items()[0]["hist"]) == raster.image.shape[0] * raster.image.shape[1]
     classes = fm.Raster(np.array([[1, 2], [2, np.nan]]), bounds=(0, 0, 1, 1), classes={1: "#000000", 2: "#ffffff"})
+    assert classes.spec()["paint"]["raster-resampling"] == "nearest" and "raster-resampling" not in raster.spec()["paint"]
     assert classes.legend_items()[0]["shares"][1] > classes.legend_items()[0]["shares"][0]
     assert classes.image[..., 3].min() == 0
     with pytest.raises(ValueError):

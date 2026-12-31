@@ -8,8 +8,8 @@
   const CSS = 'html.fm-credits-in .maplibregl-ctrl-attrib,html.fm-credits-in .leaflet-control-attribution{display:none!important}' +
     '.fm-bg-row{display:flex;align-items:center;gap:6px}.fm-bg-row>:first-child{flex:1 1 auto;min-width:0}' +
     '.fm-credits-i{flex:none;width:20px;height:20px;padding:0;border:1px solid currentColor;border-radius:50%;background:transparent;color:inherit;font:italic 600 12px/1 Georgia,serif;opacity:.75;cursor:pointer}' +
-    '.fm-credits-i[aria-expanded=true]{opacity:1;background:#3a6ea8;border-color:#3a6ea8;color:#fff}.fm-credits-text{font:11px/1.4 sans-serif;margin:4px 0 2px;color:inherit}.fm-credits-text a,.fm-credits-start a{color:inherit}' +
-    '.fm-credits-start{position:fixed;left:50%;transform:translateX(-50%);bottom:66px;z-index:900;max-width:80vw;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,.88);color:#333;font:11px/1.4 sans-serif}' +
+    '.fm-credits-i[aria-expanded=true]{opacity:1;background:#3a6ea8;border-color:#3a6ea8;color:#fff}.fm-credits-text{font:12px/1.4 sans-serif;margin:4px 0 2px;color:inherit}.fm-credits-text a,.fm-credits-start a{color:inherit}' +
+    '.fm-credits-start{position:fixed;left:50%;transform:translateX(-50%);bottom:66px;z-index:900;max-width:80vw;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,.88);color:#333;font:12px/1.4 sans-serif}' +
     'html.fm-phone .fm-credits-start,html.ptlos-mobile .fm-credits-start{bottom:calc(116px + env(safe-area-inset-bottom))}html.fm-phone .fm-credits-i,html.ptlos-mobile .fm-credits-i{width:32px;height:32px;font-size:16px}';
   /** The credits as the map library writes them, those of every source on show. */
   const html = () => { const own = doc.querySelector(OWN); return own ? own.innerHTML : ''; };

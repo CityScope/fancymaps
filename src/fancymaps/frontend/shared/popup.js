@@ -48,6 +48,8 @@
   /** A number, through `format(v, key)` when given; a dash when missing. */
   K.number = function (v, key, format) {
     if (v == null || (typeof v === 'number' && !isFinite(v))) return '&ndash;';
+    var own = root.__columnText ? root.__columnText(key, v) : null;
+    if (own != null) return K.esc(own);
     if (typeof format === 'function') return format(v, key);
     return Number(v).toLocaleString('en-US', {maximumFractionDigits: 2});
   };
@@ -209,6 +211,37 @@
     };
   };
 
+  /* ---- a popup dragged by its header leaves its anchor and stays in the window ---- */
+  var HEAD = '.h, .cpHead, .cpHero, .fm-card-head';
+  K.draggable = function (popup, phone) {   // phone: the class of <html> under which the card is a bottom sheet, which may go down until its header
+    var el = popup.getElement(); if (!el) return;
+    el.classList.remove('fm-dragged'); if (el.fmDrag) return; el.fmDrag = true;   // a popup used again opens at its place
+    K.addStyle('fmDragStyle', '.maplibregl-popup-content :is(' + HEAD + '){cursor:move;touch-action:none;user-select:none}' +
+      '.maplibregl-popup.fm-dragged.fm-dragged.fm-dragged{position:fixed !important;left:var(--fm-x) !important;top:var(--fm-y) !important;right:auto !important;bottom:auto !important;transform:none !important}' +
+      '.maplibregl-popup.fm-dragged .maplibregl-popup-tip{display:none !important}');
+    var card = el.querySelector('.maplibregl-popup-content'), at = null; if (!card) return;
+    function place(x, y) {
+      var r = card.getBoundingClientRect(), z = el.currentCSSZoom || 1, sheet = phone && document.documentElement.classList.contains(phone);
+      var keep = sheet ? Math.min(r.height, 70) : r.height;
+      at = [Math.max(0, Math.min(x, root.innerWidth - r.width)), Math.max(0, Math.min(y, root.innerHeight - keep))];
+      el.style.setProperty('--fm-x', at[0] / z + 'px'); el.style.setProperty('--fm-y', at[1] / z + 'px');
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button || !e.target.closest(HEAD) || e.target.closest('button,a,input,select,textarea,label')) return;
+      var r = card.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY, moved = false, grip = e.target;
+      function move(ev) {
+        if (!moved && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 4) return;
+        if (!moved) { moved = true; el.classList.add('fm-dragged'); }
+        place(ev.clientX - dx, ev.clientY - dy);
+      }
+      function up() { ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t, i) { grip.removeEventListener(t, i ? up : move); }); }
+      try { grip.setPointerCapture(e.pointerId); } catch (x) { return; }
+      grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+      e.preventDefault(); e.stopPropagation();
+    });
+    if (root.ResizeObserver) new root.ResizeObserver(function () { if (at && el.isConnected) place(at[0], at[1]); }).observe(card);
+  };
+
   /* ---- open and close: one popup at a time ---- */
   /** {next() -> ticket, current(ticket), popup(), show(map, lngLat, html) -> popup, close()}. o: {className, maxWidth, onClose}. */
   K.single = function (o) {
@@ -222,6 +255,7 @@
         if (popup) popup.remove();
         popup = new root.maplibregl.Popup({closeButton: true, closeOnClick: true, maxWidth: o.maxWidth, className: o.className});
         popup.setLngLat(lngLat).setHTML(html).addTo(map);
+        K.draggable(popup);
         if (o.onClose) popup.on('close', o.onClose);
         return popup;
       }
@@ -254,7 +288,7 @@
     function fit(p) {   // the whole card in view, clear of the bar at the top and of the side panel
       if (document.documentElement.classList.contains(o.mobile)) return;
       requestAnimationFrame(function () {
-        var e = p.getElement(); if (!e) return;
+        var e = p.getElement(); if (!e || (e.classList && e.classList.contains('fm-dragged'))) return;   // dragged: the map stays
         var r = e.getBoundingClientRect(), W = root.innerWidth, H = root.innerHeight, side = document.getElementById(o.avoid), right = side && side.offsetWidth ? side.getBoundingClientRect().left - 10 : W - 10;
         var dy = r.top < 60 ? r.top - 60 : r.bottom > H - 14 ? r.bottom - H + 14 : 0, dx = r.right > right ? r.right - right : r.left < 10 ? r.left - 10 : 0;
         if (dx || dy) o.map().panBy([dx, dy], {duration: 250});
@@ -266,6 +300,7 @@
       var m = o.map(), my = ++seq; drop();
       var p = pop = new root.maplibregl.Popup({closeButton: true, closeOnClick: true, maxWidth: 'none', className: o.className, offset: 12}).setLngLat(lngLat).setHTML('<div class="' + o.body + '">' + html + '</div>').addTo(m);
       p.on('close', function () { if (pop === p) pop = null; if (onClose) onClose(); });
+      K.draggable(p, o.mobile);
       fit(p); if (wire) wire(p.getElement(), function () { return pop === p && my === seq; }); return p;
     }
     return {show: show, fit: function (p) { if (p || pop) fit(p || pop); }, drop: drop};
@@ -276,23 +311,23 @@
     '.cellPopup .maplibregl-popup-close-button{font-size:16px;color:var(--cp-head-ink,#fff);right:4px;top:2px;}' +
     '.cp{font:var(--cp-font,12px/1.3 -apple-system,Segoe UI,Roboto,sans-serif);color:var(--cp-ink,#222);width:var(--cp-width,min(460px,92vw));}' +
     '.cpHead{background:var(--cp-head,#2b5f9e);color:var(--cp-head-ink,#fff);padding:7px 12px 6px;}' +
-    '.cpTitle{font-weight:600;font-size:12.5px;margin-right:18px;} .cpSub{font-size:10.5px;opacity:.8;margin-top:1px;}' +
+    '.cpTitle{font-weight:600;font-size:12.5px;margin-right:18px;} .cpSub{font-size:12px;opacity:.8;margin-top:1px;}' +
     '.cpKpis{display:flex;gap:8px;padding:8px 10px 2px;} .cpKpi{flex:1;border:1px solid #e6eaef;border-radius:8px;padding:5px 8px;background:#fafbfc;}' +
-    '.cpKpi small{display:block;color:#778;font-size:10px;text-transform:uppercase;letter-spacing:.03em;}' +
-    '.cpKpi b{font-size:16px;} .cpKpi .cpPcts{margin-top:2px;display:flex;flex-wrap:wrap;gap:0 8px;font-size:10px;color:#99a;}' +
-    '.cpBtn{margin:6px 10px 6px;border:1px solid #d6dce3;border-radius:12px;background:#fff;cursor:pointer;padding:2px 10px;font:11px sans-serif;color:#456;}' +
+    '.cpKpi small{display:block;color:#778;font-size:12px;text-transform:uppercase;letter-spacing:.03em;}' +
+    '.cpKpi b{font-size:16px;} .cpKpi .cpPcts{margin-top:2px;display:flex;flex-wrap:wrap;gap:0 8px;font-size:12px;color:#99a;}' +
+    '.cpBtn{margin:6px 10px 6px;border:1px solid #d6dce3;border-radius:12px;background:#fff;cursor:pointer;padding:2px 10px;font:12px sans-serif;color:#456;}' +
     '.cpBtn:hover{background:#f2f5f9;} .cpTableWrap{max-height:var(--cp-list-height,260px);overflow-y:auto;border-top:1px solid #eef0f3;}' +
-    '.cp table{border-collapse:collapse;width:100%;} .cp th{position:sticky;top:0;background:#f6f7f9;font-size:9.5px;text-transform:uppercase;color:#99a;font-weight:500;padding:3px 5px;text-align:right;border-bottom:1px solid #e8ebef;white-space:nowrap;z-index:1;}' +
+    '.cp table{border-collapse:collapse;width:100%;} .cp th{position:sticky;top:0;background:#f6f7f9;font-size:11.5px;text-transform:uppercase;color:#99a;font-weight:500;padding:3px 5px;text-align:right;border-bottom:1px solid #e8ebef;white-space:nowrap;z-index:1;}' +
     '.cp th:first-child{text-align:left;padding-left:10px;} .cp td{padding:2px 5px;border-bottom:1px solid #f3f4f6;text-align:right;white-space:nowrap;}' +
     '.cp td:first-child{text-align:left;padding-left:10px;white-space:normal;color:#333;} .cp td.cpVal{font-weight:600;}' +
-    '.cp tr.cpGroup td{background:#fafbfc;color:var(--cp-group,#5b7ca6);font-weight:600;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;padding:3px 10px;text-align:left;}' +
-    '.cpHero{display:flex;gap:10px;align-items:center;padding:10px 12px 4px;} .cpScore{min-width:54px;height:54px;border-radius:12px;color:#fff;font:700 22px/54px sans-serif;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.35);}' +
-    '.cpHeroR{flex:1;} .cpHeroR small,.cpTile small{display:block;color:#778;font-size:10px;text-transform:uppercase;letter-spacing:.03em;} .cpGrad{position:relative;height:6px;border-radius:3px;margin:5px 0 3px;background:var(--cp-gradient,linear-gradient(90deg,#d7301f,#fee08b,#1a9850));} .cpGrad i,.cpTrack i{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:#222;margin-left:-1px;}' +
-    '.cpMeta{display:flex;gap:10px;font-size:10.5px;color:#667;} .cpTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 10px 2px;} .cpTile{border:1px solid #e6eaef;border-radius:8px;padding:4px 7px;background:#fafbfc;} .cpTile b{font-size:13px;} .cpTrack{position:relative;height:3px;background:#e3e7ec;border-radius:2px;margin:6px 0 2px;} .cpTrack i{top:-3px;height:9px;width:3px;}' +
-    '.cpScenTab{margin:6px 10px 2px;width:calc(100% - 20px);font-size:11px;} .cpScenTab th{position:static;background:none;color:#99a;font-size:9.5px;text-transform:uppercase;padding:2px 4px;text-align:right;} .cpScenTab th:first-child,.cpScenTab td:first-child{text-align:left;padding-left:2px;} .cpScenTab td{padding:3px 4px;border-bottom:1px solid #f0f2f5;} .cpDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;}' +
-    '.cpStat{display:flex;align-items:center;gap:6px;padding:3px 10px;border-bottom:1px solid #f3f4f6;font-size:11px;} .cpStat .n{flex:1;color:#333;} .cpStat .v{font-weight:600;min-width:54px;text-align:right;} .cpStat .pb{width:64px;height:5px;background:#e8ebef;border-radius:3px;position:relative;} .cpStat .pb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--cp-bar,#7b97bf);} .cpStat .pn{width:24px;text-align:right;color:#99a;font-size:10px;}' +
-    '.cpGroupH{background:#fafbfc;color:var(--cp-group,#5b7ca6);font-weight:600;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;padding:4px 10px;position:sticky;top:0;}' +
-    '.cpPct{color:#99a;font-size:10.5px;} .cpNone{color:#ccc;} .cpRel{color:#889;font-weight:400;} .fmd .cpScore{padding:0 8px;}';
+    '.cp tr.cpGroup td{background:#fafbfc;color:var(--cp-group,#5b7ca6);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:3px 10px;text-align:left;}' +
+    '.cpHero{display:flex;gap:10px;align-items:center;padding:10px 12px 4px;} .cpScore{min-width:54px;height:54px;border-radius:50%;outline:1.5px solid rgba(110,125,145,.7);outline-offset:2px;color:#fff;font:700 22px/54px sans-serif;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.35);}' +
+    '.cpHeroR{flex:1;} .cpHeroR small,.cpTile small{display:block;color:#778;font-size:12px;text-transform:uppercase;letter-spacing:.03em;} .cpGrad{position:relative;height:6px;border-radius:3px;margin:5px 0 3px;background:var(--cp-gradient,linear-gradient(90deg,#d73027,#fee08b,#1a9850));} .cpGrad i,.cpTrack i{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:#222;margin-left:-1px;}' +
+    '.cpMeta{display:flex;gap:10px;font-size:12px;color:#667;} .cpTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 10px 2px;} .cpTile{border:1px solid #e6eaef;border-radius:8px;padding:4px 7px;background:#fafbfc;} .cpTile b{font-size:13px;} .cpTrack{position:relative;height:3px;background:#e3e7ec;border-radius:2px;margin:6px 0 2px;} .cpTrack i{top:-3px;height:9px;width:3px;}' +
+    '.cpScenTab{margin:6px 10px 2px;width:calc(100% - 20px);font-size:12px;} .cpScenTab th{position:static;background:none;color:#99a;font-size:11.5px;text-transform:uppercase;padding:2px 4px;text-align:right;} .cpScenTab th:first-child,.cpScenTab td:first-child{text-align:left;padding-left:2px;} .cpScenTab td{padding:3px 4px;border-bottom:1px solid #f0f2f5;} .cpDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;}' +
+    '.cpStat{display:flex;align-items:center;gap:6px;padding:3px 10px;border-bottom:1px solid #f3f4f6;font-size:12px;} .cpStat .n{flex:1;color:#333;} .cpStat .v{font-weight:600;min-width:54px;text-align:right;} .cpStat .pb{width:64px;height:5px;background:#e8ebef;border-radius:3px;position:relative;} .cpStat .pb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--cp-bar,#7b97bf);} .cpStat .pn{width:24px;text-align:right;color:#99a;font-size:12px;}' +
+    '.cpGroupH{background:#fafbfc;color:var(--cp-group,#5b7ca6);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:4px 10px;position:sticky;top:0;}' +
+    '.cpPct{color:#99a;font-size:12px;} .cpNone{color:#ccc;} .cpRel{color:#889;font-weight:400;} .fmd .cpScore{padding:0 8px;border-radius:27px;}';
 
   /* ---- the figure card built from a configuration (fancymaps.Popup) ---- */
   function rankIn(scopes, key, v) {
